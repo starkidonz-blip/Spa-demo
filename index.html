@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Demo Quản Lý Spa" />
-  <title>Demo Quản Lý Spa (60 Phút)</title>
+  <meta name="apple-mobile-web-app-title" content="Quản Lý Spa" />
+  <title>Quản Lý Spa - Dịch Vụ, Nhân Viên & Doanh Thu</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -62,25 +62,66 @@
 
   <main id="appContent" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- TAB 1: TỔNG QUAN & SINH NHẬT HÔM NAY -->
+    <!-- TAB 1: TỔNG QUAN, DOANH THU & THU TIỀN -->
     <section id="tab-home" class="space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-semibold text-slate-700">Doanh thu hôm nay</h2>
-          <span id="todayTotalBadge" class="text-sm font-bold text-rose-600">0đ</span>
+
+      <!-- Bảng Doanh thu Ngày / Tháng / Tùy chỉnh -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">Bảng thống kê doanh thu</h2>
+          <span id="filterBillCount" class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 phiếu</span>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <!-- Nút chuyển chế độ xem -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" onclick="setRevenueMode('day')" id="rev-btn-day" class="py-1.5 rounded-lg bg-white text-rose-600 shadow-sm transition">
+            Hôm nay
+          </button>
+          <button type="button" onclick="setRevenueMode('month')" id="rev-btn-month" class="py-1.5 rounded-lg text-slate-600 transition">
+            Tháng này
+          </button>
+          <button type="button" onclick="setRevenueMode('custom')" id="rev-btn-custom" class="py-1.5 rounded-lg text-slate-600 transition">
+            Tùy chỉnh
+          </button>
+        </div>
+
+        <!-- Bộ lọc chọn Từ ngày - Đến ngày -->
+        <div id="customDateRangeBox" class="hidden bg-rose-50/60 border border-rose-100 rounded-xl p-2.5 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Từ ngày</label>
+              <input id="filterStartDate" type="date" onchange="renderRevenueBoard()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Đến ngày</label>
+              <input id="filterEndDate" type="date" onchange="renderRevenueBoard()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+          <p id="customRangeNote" class="text-[11px] text-rose-700 font-medium text-center"></p>
+        </div>
+
+        <!-- Tổng kết số liệu -->
+        <div class="bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <p id="revenuePeriodLabel" class="text-xs text-rose-100">Tổng doanh thu hôm nay</p>
+            <p id="periodTotal" class="text-xl font-bold mt-0.5">0đ</p>
+          </div>
+          <span class="text-2xl opacity-90">💰</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
-            <p class="text-xs text-emerald-700 font-medium">Tiền mặt</p>
-            <p id="todayCash" class="text-base font-bold text-emerald-800 mt-0.5">0đ</p>
+            <p class="text-xs text-emerald-700 font-medium">💵 Tiền mặt</p>
+            <p id="periodCash" class="text-base font-bold text-emerald-800 mt-0.5">0đ</p>
           </div>
           <div class="bg-sky-50 border border-sky-100 rounded-xl p-3">
-            <p class="text-xs text-sky-700 font-medium">Chuyển khoản</p>
-            <p id="todayTransfer" class="text-base font-bold text-sky-800 mt-0.5">0đ</p>
+            <p class="text-xs text-sky-700 font-medium">🏦 Chuyển khoản</p>
+            <p id="periodTransfer" class="text-base font-bold text-sky-800 mt-0.5">0đ</p>
           </div>
         </div>
       </div>
 
+      <!-- Nhắc sinh nhật hôm nay -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-rose-600 flex items-center gap-1.5">
@@ -91,27 +132,46 @@
         <div id="birthdayList" class="space-y-2.5"></div>
       </div>
 
+      <!-- Ghi nhận thanh toán mới -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <h2 class="text-sm font-bold text-slate-800 mb-3">Ghi nhận thanh toán mới</h2>
         <form id="paymentForm" onsubmit="addPayment(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Khách hàng</label>
-            <select id="payCustomer" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-rose-500">
-              <option value="">-- Chọn khách hàng --</option>
-            </select>
-          </div>
-
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Dịch vụ / Liệu trình</label>
-              <input id="payService" type="text" placeholder="VD: Chăm sóc da" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+              <label class="block text-xs font-medium text-slate-600 mb-1">Khách hàng *</label>
+              <select id="payCustomer" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm bg-white focus:outline-none focus:border-rose-500">
+                <option value="">-- Chọn khách --</option>
+              </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Số tiền (VNĐ)</label>
-              <input id="payAmount" type="number" inputmode="numeric" placeholder="500000" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nhân viên làm *</label>
+              <select id="payStaff" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm bg-white focus:outline-none focus:border-rose-500">
+                <option value="">-- Chọn NV --</option>
+              </select>
             </div>
           </div>
 
+          <!-- Chọn dịch vụ có sẵn hoặc nhập tay -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-slate-600">Làm dịch vụ gì *</label>
+              <button type="button" onclick="switchTab('services')" class="text-[11px] text-rose-600 font-medium">+ Quản lý gói dịch vụ</button>
+            </div>
+            <select id="payServiceSelect" onchange="onSelectServicePreset()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50 mb-2 focus:outline-none focus:border-rose-500">
+              <option value="">-- Chọn nhanh từ danh mục dịch vụ --</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="payService" type="text" placeholder="Tên dịch vụ *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+              <input id="payAmount" type="number" inputmode="numeric" placeholder="Số tiền (VNĐ) *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Ngày thực hiện</label>
+            <input id="payDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <!-- Ô tích chọn Tiền mặt / Chuyển khoản -->
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
             <div class="grid grid-cols-2 gap-2.5">
@@ -131,13 +191,16 @@
           </div>
 
           <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm transition">
-            Lưu thanh toán
+            Lưu phiếu thu
           </button>
         </form>
       </div>
 
+      <!-- Lịch sử giao dịch -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Lịch sử thanh toán gần đây</h2>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800">Chi tiết phiếu thu (theo bộ lọc trên)</h2>
+        </div>
         <div id="paymentHistoryList" class="space-y-2.5"></div>
       </div>
     </section>
@@ -157,7 +220,7 @@
               <input id="custDob" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-500 mb-0.5">Ghi chú dịch vụ</label>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ghi chú liệu trình</label>
               <input id="custNote" type="text" placeholder="VD: Da nhạy cảm..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
             </div>
           </div>
@@ -173,7 +236,28 @@
       </div>
     </section>
 
-    <!-- TAB 3: NHÂN VIÊN -->
+    <!-- TAB 3: DỊCH VỤ SPA -->
+    <section id="tab-services" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm dịch vụ / liệu trình</h2>
+        <form onsubmit="addServiceItem(event)" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="srvName" type="text" placeholder="Tên dịch vụ *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="srvPrice" type="number" inputmode="numeric" placeholder="Đơn giá (VNĐ) *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+          <button type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Thêm dịch vụ
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Danh mục dịch vụ của tiệm</h2>
+        <div id="serviceList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: NHÂN VIÊN -->
     <section id="tab-staff" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm nhân viên tiệm</h2>
@@ -206,19 +290,23 @@
 
   </main>
 
-  <!-- Thanh điều hướng dưới cùng -->
+  <!-- Thanh điều hướng 4 tab -->
   <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 safe-bottom z-30">
-    <div class="max-w-lg mx-auto grid grid-cols-3 text-xs font-medium">
-      <button onclick="switchTab('home')" id="nav-home" class="py-2.5 flex flex-col items-center gap-1 text-rose-600 font-semibold">
-        <span class="text-lg">🏠</span>
-        <span>Tổng quan</span>
+    <div class="max-w-lg mx-auto grid grid-cols-4 text-[11px] font-medium">
+      <button onclick="switchTab('home')" id="nav-home" class="py-2 flex flex-col items-center gap-0.5 text-rose-600 font-semibold">
+        <span class="text-base">📊</span>
+        <span>Doanh thu</span>
       </button>
-      <button onclick="switchTab('customers')" id="nav-customers" class="py-2.5 flex flex-col items-center gap-1 text-slate-500">
-        <span class="text-lg">💆‍♀️</span>
+      <button onclick="switchTab('customers')" id="nav-customers" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">💆‍♀️</span>
         <span>Khách hàng</span>
       </button>
-      <button onclick="switchTab('staff')" id="nav-staff" class="py-2.5 flex flex-col items-center gap-1 text-slate-500">
-        <span class="text-lg">👩‍⚕️</span>
+      <button onclick="switchTab('services')" id="nav-services" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">✨</span>
+        <span>Dịch vụ</span>
+      </button>
+      <button onclick="switchTab('staff')" id="nav-staff" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">👩‍⚕️</span>
         <span>Nhân viên</span>
       </button>
     </div>
@@ -227,8 +315,25 @@
   <script>
     // Cấu hình giới hạn demo: 1 tiếng (60 phút)
     const DEMO_DURATION_MS = 60 * 60 * 1000;
-    const DEMO_START_KEY = 'spa_demo_start_v1';
-    const STORAGE_KEY = 'spa_manager_demo_v1';
+    const DEMO_START_KEY = 'spa_demo_start_v2';
+    const STORAGE_KEY = 'spa_manager_demo_v2';
+
+    let revenueMode = 'day'; // 'day' | 'month' | 'custom'
+
+    function getTodayYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getFirstDayOfMonthYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}-01`;
+    }
 
     function initDemoTimer() {
       let startTime = Number(localStorage.getItem(DEMO_START_KEY));
@@ -263,21 +368,43 @@
       const today = new Date();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
+      const todayYMD = getTodayYMD();
+
       return {
         customers: [
           { id: 'c1', name: 'Nguyễn Thu Hà', phone: '0909123456', dob: `1995-${mm}-${dd}`, note: 'Gói chăm sóc da mặt' },
           { id: 'c2', name: 'Trần Minh Anh', phone: '0918222333', dob: '1992-08-15', note: 'Gội đầu dưỡng sinh' }
         ],
         staff: [
-          { id: 's1', name: 'Lê Ngọc Mai', phone: '0933444555', dob: `1999-${mm}-${dd}`, role: 'Kỹ thuật viên' }
+          { id: 's1', name: 'Lê Ngọc Mai', phone: '0933444555', dob: `1999-${mm}-${dd}`, role: 'Kỹ thuật viên' },
+          { id: 's2', name: 'Phạm Bảo Trâm', phone: '0977888999', dob: '1997-04-20', role: 'Chuyên viên chăm sóc da' }
+        ],
+        services: [
+          { id: 'sv1', name: 'Chăm sóc da mặt chuyên sâu', price: 450000 },
+          { id: 'sv2', name: 'Gội đầu dưỡng sinh thảo dược', price: 250000 },
+          { id: 'sv3', name: 'Massage body đá nóng', price: 550000 },
+          { id: 'sv4', name: 'Triệt lông công nghệ cao', price: 600000 }
         ],
         payments: [
-          { id: 'p1', customerId: 'c1', customerName: 'Nguyễn Thu Hà', customerPhone: '0909123456', service: 'Chăm sóc da cơ bản', amount: 450000, method: 'transfer', createdAt: new Date().toISOString() }
+          {
+            id: 'p1',
+            customerId: 'c1',
+            customerName: 'Nguyễn Thu Hà',
+            customerPhone: '0909123456',
+            staffId: 's1',
+            staffName: 'Lê Ngọc Mai',
+            service: 'Chăm sóc da mặt chuyên sâu',
+            amount: 450000,
+            method: 'transfer',
+            serviceDate: todayYMD,
+            createdAt: new Date().toISOString()
+          }
         ]
       };
     }
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
+    if (!state.services) state.services = getDefaultData().services;
     saveState();
 
     function saveState() {
@@ -301,14 +428,8 @@
       return Number(m) === (today.getMonth() + 1) && Number(d) === today.getDate();
     }
 
-    function isTodayISO(isoString) {
-      const d = new Date(isoString);
-      const now = new Date();
-      return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }
-
     function switchTab(tab) {
-      ['home', 'customers', 'staff'].forEach(t => {
+      ['home', 'customers', 'services', 'staff'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById(`nav-${t}`);
         if (t === tab) {
@@ -319,6 +440,90 @@
           nav.classList.add('text-slate-500');
         }
       });
+    }
+
+    function setRevenueMode(mode) {
+      revenueMode = mode;
+      ['day', 'month', 'custom'].forEach(m => {
+        const btn = document.getElementById(`rev-btn-${m}`);
+        if (m === mode) {
+          btn.classList.add('bg-white', 'text-rose-600', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-rose-600', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      const customBox = document.getElementById('customDateRangeBox');
+      if (mode === 'custom') {
+        customBox.classList.remove('hidden');
+        const startInput = document.getElementById('filterStartDate');
+        const endInput = document.getElementById('filterEndDate');
+        if (!startInput.value) startInput.value = getFirstDayOfMonthYMD();
+        if (!endInput.value) endInput.value = getTodayYMD();
+      } else {
+        customBox.classList.add('hidden');
+      }
+
+      renderRevenueBoard();
+    }
+
+    function getFilteredPayments() {
+      const todayYMD = getTodayYMD();
+      const currentYM = todayYMD.slice(0, 7); // YYYY-MM
+
+      return state.payments.filter(p => {
+        const pDate = p.serviceDate || (p.createdAt ? p.createdAt.slice(0, 10) : todayYMD);
+        if (revenueMode === 'day') {
+          return pDate === todayYMD;
+        }
+        if (revenueMode === 'month') {
+          return pDate.startsWith(currentYM);
+        }
+        if (revenueMode === 'custom') {
+          const start = document.getElementById('filterStartDate').value;
+          const end = document.getElementById('filterEndDate').value;
+          if (start && pDate < start) return false;
+          if (end && pDate > end) return false;
+          return true;
+        }
+        return true;
+      });
+    }
+
+    function renderRevenueBoard() {
+      const filtered = getFilteredPayments();
+      const cashSum = filtered.filter(p => p.method === 'cash').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const transferSum = filtered.filter(p => p.method === 'transfer').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const total = cashSum + transferSum;
+
+      document.getElementById('periodCash').textContent = formatMoney(cashSum);
+      document.getElementById('periodTransfer').textContent = formatMoney(transferSum);
+      document.getElementById('periodTotal').textContent = formatMoney(total);
+      document.getElementById('filterBillCount').textContent = `${filtered.length} phiếu`;
+
+      const label = document.getElementById('revenuePeriodLabel');
+      if (revenueMode === 'day') {
+        label.textContent = `Tổng doanh thu hôm nay (${formatDateVN(getTodayYMD())})`;
+      } else if (revenueMode === 'month') {
+        const now = new Date();
+        label.textContent = `Tổng doanh thu tháng ${now.getMonth() + 1}/${now.getFullYear()}`;
+      } else {
+        const start = document.getElementById('filterStartDate').value;
+        const end = document.getElementById('filterEndDate').value;
+        label.textContent = `Doanh thu từ ${formatDateVN(start)} đến ${formatDateVN(end)}`;
+        if (start && end && start <= end) {
+          const diffDays = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+          document.getElementById('customRangeNote').textContent = `Khoảng thời gian đang xem: ${diffDays} ngày`;
+        } else if (start && end && start > end) {
+          document.getElementById('customRangeNote').textContent = `⚠️ Ngày bắt đầu đang lớn hơn ngày kết thúc`;
+        } else {
+          document.getElementById('customRangeNote').textContent = '';
+        }
+      }
+
+      renderPaymentHistory(filtered);
     }
 
     function addPerson(e, type) {
@@ -353,14 +558,43 @@
       renderAll();
     }
 
+    function addServiceItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('srvName').value.trim();
+      const price = Number(document.getElementById('srvPrice').value);
+      state.services.unshift({ id: 'sv_' + Date.now(), name, price });
+      e.target.reset();
+      saveState();
+      renderAll();
+    }
+
+    function deleteServiceItem(id) {
+      if (!confirm('Xóa dịch vụ này?')) return;
+      state.services = state.services.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function onSelectServicePreset() {
+      const id = document.getElementById('payServiceSelect').value;
+      const srv = state.services.find(s => s.id === id);
+      if (srv) {
+        document.getElementById('payService').value = srv.name;
+        document.getElementById('payAmount').value = srv.price;
+      }
+    }
+
     function addPayment(e) {
       e.preventDefault();
       const customerId = document.getElementById('payCustomer').value;
+      const staffId = document.getElementById('payStaff').value;
       const customer = state.customers.find(c => c.id === customerId);
-      if (!customer) return;
+      const staffMember = state.staff.find(s => s.id === staffId);
+      if (!customer || !staffMember) return;
 
       const service = document.getElementById('payService').value.trim();
       const amount = Number(document.getElementById('payAmount').value);
+      const serviceDate = document.getElementById('payDate').value || getTodayYMD();
       const method = document.querySelector('input[name="payMethod"]:checked').value;
 
       state.payments.unshift({
@@ -368,13 +602,17 @@
         customerId: customer.id,
         customerName: customer.name,
         customerPhone: customer.phone,
+        staffId: staffMember.id,
+        staffName: staffMember.name,
         service,
         amount,
         method,
+        serviceDate,
         createdAt: new Date().toISOString()
       });
 
       e.target.reset();
+      document.getElementById('payDate').value = getTodayYMD();
       saveState();
       renderAll();
     }
@@ -384,7 +622,7 @@
       if (!p) return;
       p.method = p.method === 'cash' ? 'transfer' : 'cash';
       saveState();
-      renderAll();
+      renderRevenueBoard();
     }
 
     function renderBirthdays() {
@@ -419,38 +657,42 @@
       `).join('');
     }
 
-    function renderPayments() {
-      const todayPays = state.payments.filter(p => isTodayISO(p.createdAt));
-      const cashSum = todayPays.filter(p => p.method === 'cash').reduce((s, p) => s + p.amount, 0);
-      const transferSum = todayPays.filter(p => p.method === 'transfer').reduce((s, p) => s + p.amount, 0);
-
-      document.getElementById('todayCash').textContent = formatMoney(cashSum);
-      document.getElementById('todayTransfer').textContent = formatMoney(transferSum);
-      document.getElementById('todayTotalBadge').textContent = formatMoney(cashSum + transferSum);
-
-      const select = document.getElementById('payCustomer');
-      const currentVal = select.value;
-      select.innerHTML = `<option value="">-- Chọn khách hàng --</option>` +
+    function renderFormDropdowns() {
+      const custSelect = document.getElementById('payCustomer');
+      const curCust = custSelect.value;
+      custSelect.innerHTML = `<option value="">-- Chọn khách --</option>` +
         state.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
-      select.value = currentVal;
+      custSelect.value = curCust;
 
+      const staffSelect = document.getElementById('payStaff');
+      const curStaff = staffSelect.value;
+      staffSelect.innerHTML = `<option value="">-- Chọn NV --</option>` +
+        state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      staffSelect.value = curStaff;
+
+      const srvSelect = document.getElementById('payServiceSelect');
+      srvSelect.innerHTML = `<option value="">-- Chọn nhanh từ danh mục dịch vụ --</option>` +
+        state.services.map(sv => `<option value="${sv.id}">${sv.name} (${formatMoney(sv.price)})</option>`).join('');
+    }
+
+    function renderPaymentHistory(listData) {
       const list = document.getElementById('paymentHistoryList');
-      if (state.payments.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có giao dịch nào.</p>`;
+      if (!listData || listData.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Không có phiếu thu nào trong khoảng thời gian này.</p>`;
         return;
       }
 
-      list.innerHTML = state.payments.slice(0, 20).map(p => {
+      list.innerHTML = listData.map(p => {
         const isTransfer = p.method === 'transfer';
-        const timeStr = new Date(p.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        const dateStr = new Date(p.createdAt).toLocaleDateString('vi-VN');
+        const dStr = formatDateVN(p.serviceDate || (p.createdAt ? p.createdAt.slice(0, 10) : getTodayYMD()));
         return `
-          <div class="flex items-center justify-between border border-slate-100 rounded-xl p-3 bg-slate-50/50">
-            <div>
-              <p class="text-sm font-semibold text-slate-800">${p.customerName}</p>
-              <p class="text-xs text-slate-500">${p.service} • ${timeStr} ${dateStr}</p>
+          <div class="flex items-start justify-between border border-slate-100 rounded-xl p-3 bg-slate-50/50 gap-2">
+            <div class="space-y-0.5">
+              <p class="text-sm font-bold text-slate-800">${p.customerName}</p>
+              <p class="text-xs text-rose-600 font-medium">✨ ${p.service}</p>
+              <p class="text-[11px] text-slate-500">👩‍⚕️ NV làm: <span class="font-medium text-slate-700">${p.staffName || 'Chưa rõ'}</span> • Ngày: ${dStr}</p>
             </div>
-            <div class="text-right">
+            <div class="text-right shrink-0">
               <p class="text-sm font-bold text-slate-800">${formatMoney(p.amount)}</p>
               <button onclick="togglePaymentMethod('${p.id}')" title="Bấm để đổi hình thức" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${isTransfer ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700'}">
                 ${isTransfer ? '☑ Chuyển khoản' : '☑ Tiền mặt'}
@@ -472,7 +714,7 @@
       }
 
       list.innerHTML = filtered.map(c => {
-        const totalSpent = state.payments.filter(p => p.customerId === c.id).reduce((s, p) => s + p.amount, 0);
+        const totalSpent = state.payments.filter(p => p.customerId === c.id).reduce((s, p) => s + Number(p.amount || 0), 0);
         return `
           <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between">
             <div>
@@ -490,29 +732,49 @@
       }).join('');
     }
 
+    function renderServices() {
+      const list = document.getElementById('serviceList');
+      if (state.services.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có dịch vụ nào.</p>`;
+        return;
+      }
+      list.innerHTML = state.services.map(sv => `
+        <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold text-slate-800">${sv.name}</p>
+            <p class="text-xs font-bold text-rose-600 mt-0.5">${formatMoney(sv.price)}</p>
+          </div>
+          <button onclick="deleteServiceItem('${sv.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
+        </div>
+      `).join('');
+    }
+
     function renderStaff() {
       const list = document.getElementById('staffList');
       if (state.staff.length === 0) {
         list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có nhân viên nào.</p>`;
         return;
       }
-      list.innerHTML = state.staff.map(s => `
-        <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <p class="text-sm font-bold text-slate-800">${s.name}</p>
-            <p class="text-xs text-slate-500">${s.role || 'Nhân viên'} • SĐT: ${s.phone}</p>
-            <p class="text-xs text-slate-500">Ngày sinh: ${formatDateVN(s.dob)}</p>
+      list.innerHTML = state.staff.map(s => {
+        const countDone = state.payments.filter(p => p.staffId === s.id).length;
+        return `
+          <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-slate-800">${s.name}</p>
+              <p class="text-xs text-slate-500">${s.role || 'Nhân viên'} • SĐT: ${s.phone}</p>
+              <p class="text-xs text-slate-500">Ngày sinh: ${formatDateVN(s.dob)} • Đã làm: ${countDone} lượt</p>
+            </div>
+            <button onclick="deletePerson('staff', '${s.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
           </div>
-          <button onclick="deletePerson('staff', '${s.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup-spa-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup-spa-${getTodayYMD()}.json`;
       a.click();
     }
 
@@ -525,6 +787,7 @@
           const data = JSON.parse(e.target.result);
           if (data.customers && data.staff && data.payments) {
             state = data;
+            if (!state.services) state.services = [];
             saveState();
             renderAll();
             alert('Khôi phục dữ liệu thành công!');
@@ -540,9 +803,14 @@
       const now = new Date();
       document.getElementById('todayLabel').textContent =
         `Hôm nay: ${now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+      if (!document.getElementById('payDate').value) {
+        document.getElementById('payDate').value = getTodayYMD();
+      }
       renderBirthdays();
-      renderPayments();
+      renderFormDropdowns();
+      renderRevenueBoard();
       renderCustomers();
+      renderServices();
       renderStaff();
     }
 
@@ -551,4 +819,3 @@
   </script>
 </body>
 </html>
-7
