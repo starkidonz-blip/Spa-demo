@@ -72,7 +72,6 @@
           <span id="filterBillCount" class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 phiếu</span>
         </div>
 
-        <!-- Nút chuyển chế độ xem -->
         <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
           <button type="button" onclick="setRevenueMode('day')" id="rev-btn-day" class="py-1.5 rounded-lg bg-white text-rose-600 shadow-sm transition">
             Hôm nay
@@ -85,7 +84,6 @@
           </button>
         </div>
 
-        <!-- Bộ lọc chọn Từ ngày - Đến ngày -->
         <div id="customDateRangeBox" class="hidden bg-rose-50/60 border border-rose-100 rounded-xl p-2.5 space-y-2">
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -100,7 +98,6 @@
           <p id="customRangeNote" class="text-[11px] text-rose-700 font-medium text-center"></p>
         </div>
 
-        <!-- Tổng kết số liệu -->
         <div class="bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl p-3.5 flex items-center justify-between">
           <div>
             <p id="revenuePeriodLabel" class="text-xs text-rose-100">Tổng doanh thu hôm nay</p>
@@ -151,7 +148,6 @@
             </div>
           </div>
 
-          <!-- Chọn dịch vụ có sẵn hoặc nhập tay -->
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-medium text-slate-600">Làm dịch vụ gì *</label>
@@ -171,7 +167,6 @@
             <input id="payDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:border-rose-500" />
           </div>
 
-          <!-- Ô tích chọn Tiền mặt / Chuyển khoản -->
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
             <div class="grid grid-cols-2 gap-2.5">
@@ -207,9 +202,15 @@
 
     <!-- TAB 2: KHÁCH HÀNG -->
     <section id="tab-customers" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm khách hàng mới</h2>
-        <form onsubmit="addPerson(event, 'customer')" class="space-y-2.5">
+      <div id="custFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="custFormTitle" class="text-sm font-bold text-slate-800">Thêm khách hàng mới</h2>
+          <button type="button" id="custCancelEditBtn" onclick="cancelEditPerson('customer')" class="hidden text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+            Hủy sửa
+          </button>
+        </div>
+        <form id="custForm" onsubmit="savePerson(event, 'customer')" class="space-y-2.5">
+          <input type="hidden" id="custEditId" value="" />
           <div class="grid grid-cols-2 gap-2.5">
             <input id="custName" type="text" placeholder="Họ tên khách *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             <input id="custPhone" type="tel" inputmode="tel" placeholder="Số điện thoại *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
@@ -224,7 +225,7 @@
               <input id="custNote" type="text" placeholder="VD: Da nhạy cảm..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
             </div>
           </div>
-          <button type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+          <button id="custSubmitBtn" type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
             + Thêm khách hàng
           </button>
         </form>
@@ -239,13 +240,19 @@
     <!-- TAB 3: DỊCH VỤ SPA -->
     <section id="tab-services" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm dịch vụ / liệu trình</h2>
-        <form onsubmit="addServiceItem(event)" class="space-y-2.5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="srvFormTitle" class="text-sm font-bold text-slate-800">Thêm dịch vụ / liệu trình</h2>
+          <button type="button" id="srvCancelEditBtn" onclick="cancelEditService()" class="hidden text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+            Hủy sửa
+          </button>
+        </div>
+        <form id="srvForm" onsubmit="saveServiceItem(event)" class="space-y-2.5">
+          <input type="hidden" id="srvEditId" value="" />
           <div class="grid grid-cols-2 gap-2.5">
             <input id="srvName" type="text" placeholder="Tên dịch vụ *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             <input id="srvPrice" type="number" inputmode="numeric" placeholder="Đơn giá (VNĐ) *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
           </div>
-          <button type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+          <button id="srvSubmitBtn" type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
             + Thêm dịch vụ
           </button>
         </form>
@@ -259,9 +266,15 @@
 
     <!-- TAB 4: NHÂN VIÊN -->
     <section id="tab-staff" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm nhân viên tiệm</h2>
-        <form onsubmit="addPerson(event, 'staff')" class="space-y-2.5">
+      <div id="staffFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="staffFormTitle" class="text-sm font-bold text-slate-800">Thêm nhân viên tiệm</h2>
+          <button type="button" id="staffCancelEditBtn" onclick="cancelEditPerson('staff')" class="hidden text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+            Hủy sửa
+          </button>
+        </div>
+        <form id="staffForm" onsubmit="savePerson(event, 'staff')" class="space-y-2.5">
+          <input type="hidden" id="staffEditId" value="" />
           <div class="grid grid-cols-2 gap-2.5">
             <input id="staffName" type="text" placeholder="Tên nhân viên *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             <input id="staffPhone" type="tel" inputmode="tel" placeholder="Số điện thoại *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
@@ -276,7 +289,7 @@
               <input id="staffRole" type="text" placeholder="VD: Kỹ thuật viên" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
             </div>
           </div>
-          <button type="submit" class="w-full bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm">
+          <button id="staffSubmitBtn" type="submit" class="w-full bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm">
             + Thêm nhân viên
           </button>
         </form>
@@ -313,12 +326,11 @@
   </nav>
 
   <script>
-    // Cấu hình giới hạn demo: 1 tiếng (60 phút)
     const DEMO_DURATION_MS = 60 * 60 * 1000;
-    const DEMO_START_KEY = 'spa_demo_start_v2';
-    const STORAGE_KEY = 'spa_manager_demo_v2';
+    const DEMO_START_KEY = 'spa_demo_start_v3';
+    const STORAGE_KEY = 'spa_manager_demo_v3';
 
-    let revenueMode = 'day'; // 'day' | 'month' | 'custom'
+    let revenueMode = 'day';
 
     function getTodayYMD() {
       const now = new Date();
@@ -471,16 +483,12 @@
 
     function getFilteredPayments() {
       const todayYMD = getTodayYMD();
-      const currentYM = todayYMD.slice(0, 7); // YYYY-MM
+      const currentYM = todayYMD.slice(0, 7);
 
       return state.payments.filter(p => {
         const pDate = p.serviceDate || (p.createdAt ? p.createdAt.slice(0, 10) : todayYMD);
-        if (revenueMode === 'day') {
-          return pDate === todayYMD;
-        }
-        if (revenueMode === 'month') {
-          return pDate.startsWith(currentYM);
-        }
+        if (revenueMode === 'day') return pDate === todayYMD;
+        if (revenueMode === 'month') return pDate.startsWith(currentYM);
         if (revenueMode === 'custom') {
           const start = document.getElementById('filterStartDate').value;
           const end = document.getElementById('filterEndDate').value;
@@ -526,22 +534,104 @@
       renderPaymentHistory(filtered);
     }
 
-    function addPerson(e, type) {
+    // --- CHỈNH SỬA KHÁCH HÀNG & NHÂN VIÊN (CÂY BÚT CHÌ) ---
+    function startEditPerson(type, id) {
+      if (type === 'customer') {
+        const c = state.customers.find(item => item.id === id);
+        if (!c) return;
+        document.getElementById('custEditId').value = c.id;
+        document.getElementById('custName').value = c.name;
+        document.getElementById('custPhone').value = c.phone;
+        document.getElementById('custDob').value = c.dob;
+        document.getElementById('custNote').value = c.note || '';
+        document.getElementById('custFormTitle').textContent = '✏️ Sửa thông tin khách hàng';
+        document.getElementById('custSubmitBtn').textContent = 'Lưu thay đổi';
+        document.getElementById('custSubmitBtn').classList.replace('bg-rose-600', 'bg-amber-600');
+        document.getElementById('custCancelEditBtn').classList.remove('hidden');
+        document.getElementById('custFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const s = state.staff.find(item => item.id === id);
+        if (!s) return;
+        document.getElementById('staffEditId').value = s.id;
+        document.getElementById('staffName').value = s.name;
+        document.getElementById('staffPhone').value = s.phone;
+        document.getElementById('staffDob').value = s.dob;
+        document.getElementById('staffRole').value = s.role || '';
+        document.getElementById('staffFormTitle').textContent = '✏️ Sửa thông tin nhân viên';
+        document.getElementById('staffSubmitBtn').textContent = 'Lưu thay đổi';
+        document.getElementById('staffSubmitBtn').classList.replace('bg-slate-800', 'bg-amber-600');
+        document.getElementById('staffCancelEditBtn').classList.remove('hidden');
+        document.getElementById('staffFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function cancelEditPerson(type) {
+      if (type === 'customer') {
+        document.getElementById('custEditId').value = '';
+        document.getElementById('custForm').reset();
+        document.getElementById('custFormTitle').textContent = 'Thêm khách hàng mới';
+        document.getElementById('custSubmitBtn').textContent = '+ Thêm khách hàng';
+        document.getElementById('custSubmitBtn').classList.replace('bg-amber-600', 'bg-rose-600');
+        document.getElementById('custCancelEditBtn').classList.add('hidden');
+      } else {
+        document.getElementById('staffEditId').value = '';
+        document.getElementById('staffForm').reset();
+        document.getElementById('staffFormTitle').textContent = 'Thêm nhân viên tiệm';
+        document.getElementById('staffSubmitBtn').textContent = '+ Thêm nhân viên';
+        document.getElementById('staffSubmitBtn').classList.replace('bg-amber-600', 'bg-slate-800');
+        document.getElementById('staffCancelEditBtn').classList.add('hidden');
+      }
+    }
+
+    function savePerson(e, type) {
       e.preventDefault();
       if (type === 'customer') {
+        const editId = document.getElementById('custEditId').value;
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
         const dob = document.getElementById('custDob').value;
         const note = document.getElementById('custNote').value.trim();
-        state.customers.unshift({ id: 'c_' + Date.now(), name, phone, dob, note });
-        e.target.reset();
+
+        if (editId) {
+          const idx = state.customers.findIndex(c => c.id === editId);
+          if (idx !== -1) {
+            state.customers[idx] = { ...state.customers[idx], name, phone, dob, note };
+            // Đồng bộ tên & SĐT mới vào lịch sử phiếu thu cũ
+            state.payments.forEach(p => {
+              if (p.customerId === editId) {
+                p.customerName = name;
+                p.customerPhone = phone;
+              }
+            });
+          }
+          cancelEditPerson('customer');
+        } else {
+          state.customers.unshift({ id: 'c_' + Date.now(), name, phone, dob, note });
+          e.target.reset();
+        }
       } else {
+        const editId = document.getElementById('staffEditId').value;
         const name = document.getElementById('staffName').value.trim();
         const phone = document.getElementById('staffPhone').value.trim();
         const dob = document.getElementById('staffDob').value;
         const role = document.getElementById('staffRole').value.trim();
-        state.staff.unshift({ id: 's_' + Date.now(), name, phone, dob, role });
-        e.target.reset();
+
+        if (editId) {
+          const idx = state.staff.findIndex(s => s.id === editId);
+          if (idx !== -1) {
+            state.staff[idx] = { ...state.staff[idx], name, phone, dob, role };
+            // Đồng bộ tên NV mới vào lịch sử phiếu thu cũ
+            state.payments.forEach(p => {
+              if (p.staffId === editId) {
+                p.staffName = name;
+              }
+            });
+          }
+          cancelEditPerson('staff');
+        } else {
+          state.staff.unshift({ id: 's_' + Date.now(), name, phone, dob, role });
+          e.target.reset();
+        }
       }
       saveState();
       renderAll();
@@ -550,26 +640,59 @@
     function deletePerson(type, id) {
       if (!confirm('Xóa mục này?')) return;
       if (type === 'customer') {
+        if (document.getElementById('custEditId').value === id) cancelEditPerson('customer');
         state.customers = state.customers.filter(c => c.id !== id);
       } else {
+        if (document.getElementById('staffEditId').value === id) cancelEditPerson('staff');
         state.staff = state.staff.filter(s => s.id !== id);
       }
       saveState();
       renderAll();
     }
 
-    function addServiceItem(e) {
+    // --- CHỈNH SỬA DỊCH VỤ (CÂY BÚT CHÌ) ---
+    function startEditService(id) {
+      const sv = state.services.find(item => item.id === id);
+      if (!sv) return;
+      document.getElementById('srvEditId').value = sv.id;
+      document.getElementById('srvName').value = sv.name;
+      document.getElementById('srvPrice').value = sv.price;
+      document.getElementById('srvFormTitle').textContent = '✏️ Sửa gói dịch vụ';
+      document.getElementById('srvSubmitBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('srvSubmitBtn').classList.replace('bg-rose-600', 'bg-amber-600');
+      document.getElementById('srvCancelEditBtn').classList.remove('hidden');
+    }
+
+    function cancelEditService() {
+      document.getElementById('srvEditId').value = '';
+      document.getElementById('srvForm').reset();
+      document.getElementById('srvFormTitle').textContent = 'Thêm dịch vụ / liệu trình';
+      document.getElementById('srvSubmitBtn').textContent = '+ Thêm dịch vụ';
+      document.getElementById('srvSubmitBtn').classList.replace('bg-amber-600', 'bg-rose-600');
+      document.getElementById('srvCancelEditBtn').classList.add('hidden');
+    }
+
+    function saveServiceItem(e) {
       e.preventDefault();
+      const editId = document.getElementById('srvEditId').value;
       const name = document.getElementById('srvName').value.trim();
       const price = Number(document.getElementById('srvPrice').value);
-      state.services.unshift({ id: 'sv_' + Date.now(), name, price });
-      e.target.reset();
+
+      if (editId) {
+        const idx = state.services.findIndex(s => s.id === editId);
+        if (idx !== -1) state.services[idx] = { ...state.services[idx], name, price };
+        cancelEditService();
+      } else {
+        state.services.unshift({ id: 'sv_' + Date.now(), name, price });
+        e.target.reset();
+      }
       saveState();
       renderAll();
     }
 
     function deleteServiceItem(id) {
       if (!confirm('Xóa dịch vụ này?')) return;
+      if (document.getElementById('srvEditId').value === id) cancelEditService();
       state.services = state.services.filter(s => s.id !== id);
       saveState();
       renderAll();
@@ -716,15 +839,20 @@
       list.innerHTML = filtered.map(c => {
         const totalSpent = state.payments.filter(p => p.customerId === c.id).reduce((s, p) => s + Number(p.amount || 0), 0);
         return `
-          <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between">
+          <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between gap-2">
             <div>
               <p class="text-sm font-bold text-slate-800">${c.name}</p>
               <p class="text-xs text-slate-500">SĐT: ${c.phone} • SN: ${formatDateVN(c.dob)}</p>
               ${c.note ? `<p class="text-xs text-rose-600 mt-1">Ghi chú: ${c.note}</p>` : ''}
               <p class="text-xs text-slate-600 font-medium mt-1">Đã chi tiêu: ${formatMoney(totalSpent)}</p>
             </div>
-            <div class="flex flex-col gap-1.5 items-end">
-              <a href="tel:${c.phone}" class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-lg">Gọi</a>
+            <div class="flex flex-col gap-1.5 items-end shrink-0">
+              <div class="flex items-center gap-1.5">
+                <button onclick="startEditPerson('customer', '${c.id}')" title="Sửa khách hàng" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-medium px-2 py-1 rounded-lg">
+                  ✏️ Sửa
+                </button>
+                <a href="tel:${c.phone}" class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-lg">Gọi</a>
+              </div>
               <button onclick="deletePerson('customer', '${c.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
             </div>
           </div>
@@ -739,12 +867,17 @@
         return;
       }
       list.innerHTML = state.services.map(sv => `
-        <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between">
+        <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between gap-2">
           <div>
             <p class="text-sm font-semibold text-slate-800">${sv.name}</p>
             <p class="text-xs font-bold text-rose-600 mt-0.5">${formatMoney(sv.price)}</p>
           </div>
-          <button onclick="deleteServiceItem('${sv.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="startEditService('${sv.id}')" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-medium px-2 py-1 rounded-lg">
+              ✏️ Sửa
+            </button>
+            <button onclick="deleteServiceItem('${sv.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
+          </div>
         </div>
       `).join('');
     }
@@ -758,13 +891,18 @@
       list.innerHTML = state.staff.map(s => {
         const countDone = state.payments.filter(p => p.staffId === s.id).length;
         return `
-          <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between">
+          <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between gap-2">
             <div>
               <p class="text-sm font-bold text-slate-800">${s.name}</p>
               <p class="text-xs text-slate-500">${s.role || 'Nhân viên'} • SĐT: ${s.phone}</p>
               <p class="text-xs text-slate-500">Ngày sinh: ${formatDateVN(s.dob)} • Đã làm: ${countDone} lượt</p>
             </div>
-            <button onclick="deletePerson('staff', '${s.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
+            <div class="flex flex-col gap-1.5 items-end shrink-0">
+              <button onclick="startEditPerson('staff', '${s.id}')" title="Sửa nhân viên" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-medium px-2 py-1 rounded-lg">
+                ✏️ Sửa
+              </button>
+              <button onclick="deletePerson('staff', '${s.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
+            </div>
           </div>
         `;
       }).join('');
