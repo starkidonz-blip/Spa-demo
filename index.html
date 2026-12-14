@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Quản Lý Spa" />
-  <title>Quản Lý Spa - Liệu Trình, Nhân Viên & Doanh Thu</title>
+  <title>Quản Lý Spa - Chính Thức</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -22,19 +22,24 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- Màn hình khóa khi hết 1 tiếng demo -->
-  <div id="demoLockScreen" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6 text-center">
-    <div class="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4">
+  <!-- Màn hình đăng nhập Passcode -->
+  <div id="authGateScreen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6">
+    <div class="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 text-center">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold">
-        🔒
+        🔐
       </div>
-      <h2 class="text-lg font-bold text-slate-900">Bản demo đã hết hạn (1 giờ)</h2>
-      <p class="text-sm text-slate-600 leading-relaxed">
-        Thời gian dùng thử 60 phút cho bản xem trước giao diện đã kết thúc. Vui lòng liên hệ người làm hệ thống để mở rộng hoặc bàn giao bản chính thức.
-      </p>
-      <div class="pt-2 border-t border-slate-100 text-xs text-slate-400">
-        Demo Quản Lý Spa • Giới hạn 60 phút
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Đăng nhập Quản Lý Spa</h2>
+        <p class="text-xs text-slate-500 mt-1">Nhập mã passcode để mở sổ khách hàng, liệu trình & doanh thu</p>
       </div>
+      <form onsubmit="verifyPasscode(event)" class="space-y-3">
+        <input id="passcodeInput" type="password" inputmode="numeric" maxlength="12" placeholder="Nhập passcode (mặc định: 1234)" required class="w-full text-center tracking-widest rounded-xl border border-slate-300 px-3 py-3 text-base font-semibold focus:outline-none focus:border-rose-500" />
+        <p id="passcodeError" class="hidden text-xs text-red-600 font-medium">Passcode không đúng, vui lòng thử lại.</p>
+        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-xl text-sm transition">
+          Mở ứng dụng
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-400">Passcode mặc định ban đầu: <b>1234</b> (có thể đổi sau khi đăng nhập)</p>
     </div>
   </div>
 
@@ -78,15 +83,10 @@
   <!-- Header -->
   <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
     <div>
-      <div class="flex items-center gap-2">
-        <h1 class="text-base font-bold text-rose-600">Quản Lý Spa</h1>
-        <span id="demoTimerBadge" class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-          Demo: 60:00
-        </span>
-      </div>
+      <h1 class="text-base font-bold text-rose-600">Quản Lý Spa</h1>
       <p id="todayLabel" class="text-xs text-slate-500 mt-0.5"></p>
     </div>
-    <div class="flex gap-1.5 shrink-0">
+    <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="exportBackup()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">
         Sao lưu
       </button>
@@ -94,6 +94,9 @@
         Khôi phục
         <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
       </label>
+      <button onclick="lockApp()" title="Khóa màn hình" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
+        🔒 Khóa
+      </button>
     </div>
   </header>
 
@@ -235,6 +238,17 @@
         </div>
         <div id="paymentHistoryList" class="space-y-2.5"></div>
       </div>
+
+      <!-- Cài đặt Passcode -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-2">🔐 Đổi mã Passcode đăng nhập</h2>
+        <form onsubmit="changePasscode(event)" class="flex gap-2">
+          <input id="newPasscodeInput" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Nhập passcode mới (4-12 số)" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shrink-0">
+            Cập nhật
+          </button>
+        </form>
+      </div>
     </section>
 
     <!-- TAB 2: KHÁCH HÀNG -->
@@ -274,7 +288,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: GÓI LIỆU TRÌNH (ĐIỂM DANH BUỔI KHÔNG THU TIỀN) -->
+    <!-- TAB 3: GÓI LIỆU TRÌNH -->
     <section id="tab-packages" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <h2 class="text-sm font-bold text-slate-800 mb-1">Tạo gói liệu trình cho khách</h2>
@@ -300,7 +314,7 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] text-slate-500 mb-0.5">Giá gói (VNĐ - 0 nếu đã thu)</label>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Giá gói (0 = không ghi tiền)</label>
               <input id="pkgPrice" type="number" inputmode="numeric" min="0" placeholder="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             </div>
             <div>
@@ -420,11 +434,62 @@
   </nav>
 
   <script>
-    const DEMO_DURATION_MS = 60 * 60 * 1000;
-    const DEMO_START_KEY = 'spa_demo_start_v4';
-    const STORAGE_KEY = 'spa_manager_demo_v4';
+    const PASSCODE_KEY = 'spa_official_passcode_v1';
+    const SESSION_AUTH_KEY = 'spa_official_unlocked_v1';
+    const STORAGE_KEY = 'spa_manager_official_v1';
 
     let revenueMode = 'day';
+
+    function getSavedPasscode() {
+      let code = localStorage.getItem(PASSCODE_KEY);
+      if (!code) {
+        code = '1234';
+        localStorage.setItem(PASSCODE_KEY, code);
+      }
+      return code;
+    }
+
+    function initAuthGate() {
+      getSavedPasscode();
+      const unlocked = sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
+      if (unlocked) {
+        document.getElementById('authGateScreen').classList.add('hidden');
+      } else {
+        document.getElementById('authGateScreen').classList.remove('hidden');
+      }
+    }
+
+    function verifyPasscode(e) {
+      e.preventDefault();
+      const input = document.getElementById('passcodeInput').value.trim();
+      if (input === getSavedPasscode()) {
+        sessionStorage.setItem(SESSION_AUTH_KEY, '1');
+        document.getElementById('passcodeError').classList.add('hidden');
+        document.getElementById('passcodeInput').value = '';
+        document.getElementById('authGateScreen').classList.add('hidden');
+      } else {
+        document.getElementById('passcodeError').classList.remove('hidden');
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      document.getElementById('passcodeInput').value = '';
+      document.getElementById('passcodeError').classList.add('hidden');
+      document.getElementById('authGateScreen').classList.remove('hidden');
+    }
+
+    function changePasscode(e) {
+      e.preventDefault();
+      const nextCode = document.getElementById('newPasscodeInput').value.trim();
+      if (nextCode.length < 4) {
+        alert('Passcode cần ít nhất 4 ký tự.');
+        return;
+      }
+      localStorage.setItem(PASSCODE_KEY, nextCode);
+      document.getElementById('newPasscodeInput').value = '';
+      alert('Đã cập nhật passcode mới thành công!');
+    }
 
     function getTodayYMD() {
       const now = new Date();
@@ -441,89 +506,21 @@
       return `${y}-${m}-01`;
     }
 
-    function initDemoTimer() {
-      let startTime = Number(localStorage.getItem(DEMO_START_KEY));
-      if (!startTime) {
-        startTime = Date.now();
-        localStorage.setItem(DEMO_START_KEY, String(startTime));
-      }
-
-      function updateTimer() {
-        const elapsed = Date.now() - startTime;
-        const remaining = DEMO_DURATION_MS - elapsed;
-
-        if (remaining <= 0) {
-          document.getElementById('demoTimerBadge').textContent = 'Demo: Hết hạn';
-          document.getElementById('demoLockScreen').classList.remove('hidden');
-          document.getElementById('appContent').classList.add('pointer-events-none', 'select-none', 'blur-sm');
-          document.getElementById('bottomNav').classList.add('hidden');
-          return;
-        }
-
-        const totalSec = Math.floor(remaining / 1000);
-        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-        const secs = String(totalSec % 60).padStart(2, '0');
-        document.getElementById('demoTimerBadge').textContent = `Demo: ${mins}:${secs}`;
-      }
-
-      updateTimer();
-      setInterval(updateTimer, 1000);
-    }
-
-    function getDefaultData() {
-      const today = new Date();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      const todayYMD = getTodayYMD();
-
+    function getEmptyOfficialData() {
       return {
-        customers: [
-          { id: 'c1', name: 'Nguyễn Thu Hà', phone: '0909123456', dob: `1995-${mm}-${dd}`, note: 'Gói chăm sóc da mặt' },
-          { id: 'c2', name: 'Trần Minh Anh', phone: '0918222333', dob: '1992-08-15', note: 'Gội đầu dưỡng sinh' }
-        ],
-        staff: [
-          { id: 's1', name: 'Lê Ngọc Mai', phone: '0933444555', dob: `1999-${mm}-${dd}`, role: 'Kỹ thuật viên' },
-          { id: 's2', name: 'Phạm Bảo Trâm', phone: '0977888999', dob: '1997-04-20', role: 'Chuyên viên chăm sóc da' }
-        ],
+        customers: [],
+        staff: [],
         services: [
-          { id: 'sv1', name: 'Chăm sóc da mặt chuyên sâu', price: 450000 },
-          { id: 'sv2', name: 'Gội đầu dưỡng sinh thảo dược', price: 250000 },
-          { id: 'sv3', name: 'Massage body đá nóng', price: 550000 },
-          { id: 'sv4', name: 'Triệt lông công nghệ cao', price: 600000 }
+          { id: 'sv1', name: 'Chăm sóc da mặt', price: 450000 },
+          { id: 'sv2', name: 'Gội đầu dưỡng sinh', price: 250000 }
         ],
-        packages: [
-          {
-            id: 'pkg1',
-            customerId: 'c1',
-            customerName: 'Nguyễn Thu Hà',
-            customerPhone: '0909123456',
-            name: 'Liệu trình trẻ hóa da 10 buổi',
-            totalSessions: 10,
-            sessions: [
-              { id: 'ses1', sessionNumber: 1, date: todayYMD, staffName: 'Lê Ngọc Mai', note: 'Buổi đầu soi da & làm sạch' }
-            ]
-          }
-        ],
-        payments: [
-          {
-            id: 'p1',
-            customerId: 'c1',
-            customerName: 'Nguyễn Thu Hà',
-            customerPhone: '0909123456',
-            staffId: 's1',
-            staffName: 'Lê Ngọc Mai',
-            service: 'Chăm sóc da mặt chuyên sâu',
-            amount: 450000,
-            method: 'transfer',
-            serviceDate: todayYMD,
-            createdAt: new Date().toISOString()
-          }
-        ]
+        packages: [],
+        payments: []
       };
     }
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
-    if (!state.services) state.services = getDefaultData().services;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getEmptyOfficialData();
+    if (!state.services) state.services = [];
     if (!state.packages) state.packages = [];
     saveState();
 
@@ -642,7 +639,6 @@
       renderPaymentHistory(filtered);
     }
 
-    // --- GÓI LIỆU TRÌNH & ĐIỂM DANH BUỔI KHÔNG THU TIỀN ---
     function addTreatmentPackage(e) {
       e.preventDefault();
       const customerId = document.getElementById('pkgCustomer').value;
@@ -664,7 +660,6 @@
         sessions: []
       });
 
-      // Nếu khách thanh toán tiền gói ngay lúc tạo thì ghi 1 phiếu thu gói
       if (price > 0) {
         const defaultStaff = state.staff[0] || { id: '', name: 'Lễ tân / Chủ tiệm' };
         state.payments.unshift({
@@ -827,7 +822,6 @@
       }).join('');
     }
 
-    // --- CHỈNH SỬA KHÁCH HÀNG & NHÂN VIÊN (CÂY BÚT CHÌ) ---
     function startEditPerson(type, id) {
       if (type === 'customer') {
         const c = state.customers.find(item => item.id === id);
@@ -947,7 +941,6 @@
       renderAll();
     }
 
-    // --- CHỈNH SỬA DỊCH VỤ (CÂY BÚT CHÌ) ---
     function startEditService(id) {
       const sv = state.services.find(item => item.id === id);
       if (!sv) return;
@@ -1263,7 +1256,7 @@
       renderStaff();
     }
 
-    initDemoTimer();
+    initAuthGate();
     renderAll();
   </script>
 </body>
