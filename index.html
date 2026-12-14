@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Demo Quản Lý Spa" />
+  <title>Demo Quản Lý Spa (60 Phút)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 84px;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Màn hình khóa khi hết 1 tiếng demo -->
+  <div id="demoLockScreen" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6 text-center">
+    <div class="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold">
+        🔒
+      </div>
+      <h2 class="text-lg font-bold text-slate-900">Bản demo đã hết hạn (1 giờ)</h2>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Thời gian dùng thử 60 phút cho bản xem trước giao diện đã kết thúc. Vui lòng liên hệ người làm hệ thống để mở rộng hoặc bàn giao bản chính thức.
+      </p>
+      <div class="pt-2 border-t border-slate-100 text-xs text-slate-400">
+        Demo Quản Lý Spa • Giới hạn 60 phút
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-base font-bold text-rose-600">Quản Lý Spa</h1>
+        <span id="demoTimerBadge" class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+          Demo: 60:00
+        </span>
+      </div>
+      <p id="todayLabel" class="text-xs text-slate-500 mt-0.5"></p>
+    </div>
+    <div class="flex gap-1.5 shrink-0">
+      <button onclick="exportBackup()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">
+        Sao lưu
+      </button>
+      <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium cursor-pointer">
+        Khôi phục
+        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+      </label>
+    </div>
+  </header>
+
+  <main id="appContent" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- TAB 1: TỔNG QUAN & SINH NHẬT HÔM NAY -->
+    <section id="tab-home" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-700">Doanh thu hôm nay</h2>
+          <span id="todayTotalBadge" class="text-sm font-bold text-rose-600">0đ</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+            <p class="text-xs text-emerald-700 font-medium">Tiền mặt</p>
+            <p id="todayCash" class="text-base font-bold text-emerald-800 mt-0.5">0đ</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-100 rounded-xl p-3">
+            <p class="text-xs text-sky-700 font-medium">Chuyển khoản</p>
+            <p id="todayTransfer" class="text-base font-bold text-sky-800 mt-0.5">0đ</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-rose-600 flex items-center gap-1.5">
+            <span>🎂</span> Sinh nhật hôm nay
+          </h2>
+          <span id="birthdayCount" class="text-xs bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="birthdayList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Ghi nhận thanh toán mới</h2>
+        <form id="paymentForm" onsubmit="addPayment(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Khách hàng</label>
+            <select id="payCustomer" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-rose-500">
+              <option value="">-- Chọn khách hàng --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Dịch vụ / Liệu trình</label>
+              <input id="payService" type="text" placeholder="VD: Chăm sóc da" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Số tiền (VNĐ)</label>
+              <input id="payAmount" type="number" inputmode="numeric" placeholder="500000" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức thanh toán</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="payMethod" value="cash" class="peer sr-only" checked />
+                <div class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-700 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700">
+                  <span>💵</span> Tiền mặt
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payMethod" value="transfer" class="peer sr-only" />
+                <div class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-700 peer-checked:border-sky-600 peer-checked:bg-sky-50 peer-checked:text-sky-700">
+                  <span>🏦</span> Chuyển khoản
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm transition">
+            Lưu thanh toán
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Lịch sử thanh toán gần đây</h2>
+        <div id="paymentHistoryList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KHÁCH HÀNG -->
+    <section id="tab-customers" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm khách hàng mới</h2>
+        <form onsubmit="addPerson(event, 'customer')" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="custName" type="text" placeholder="Họ tên khách *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="custPhone" type="tel" inputmode="tel" placeholder="Số điện thoại *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ngày sinh</label>
+              <input id="custDob" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ghi chú dịch vụ</label>
+              <input id="custNote" type="text" placeholder="VD: Da nhạy cảm..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Thêm khách hàng
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <input id="searchCustomer" type="text" oninput="renderCustomers()" placeholder="🔍 Tìm tên hoặc số điện thoại khách..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+        <div id="customerList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NHÂN VIÊN -->
+    <section id="tab-staff" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Thêm nhân viên tiệm</h2>
+        <form onsubmit="addPerson(event, 'staff')" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="staffName" type="text" placeholder="Tên nhân viên *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="staffPhone" type="tel" inputmode="tel" placeholder="Số điện thoại *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ngày sinh</label>
+              <input id="staffDob" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Vị trí / Chức vụ</label>
+              <input id="staffRole" type="text" placeholder="VD: Kỹ thuật viên" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Thêm nhân viên
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Danh sách nhân viên</h2>
+        <div id="staffList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Thanh điều hướng dưới cùng -->
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 safe-bottom z-30">
+    <div class="max-w-lg mx-auto grid grid-cols-3 text-xs font-medium">
+      <button onclick="switchTab('home')" id="nav-home" class="py-2.5 flex flex-col items-center gap-1 text-rose-600 font-semibold">
+        <span class="text-lg">🏠</span>
+        <span>Tổng quan</span>
+      </button>
+      <button onclick="switchTab('customers')" id="nav-customers" class="py-2.5 flex flex-col items-center gap-1 text-slate-500">
+        <span class="text-lg">💆‍♀️</span>
+        <span>Khách hàng</span>
+      </button>
+      <button onclick="switchTab('staff')" id="nav-staff" class="py-2.5 flex flex-col items-center gap-1 text-slate-500">
+        <span class="text-lg">👩‍⚕️</span>
+        <span>Nhân viên</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // Cấu hình giới hạn demo: 1 tiếng (60 phút)
+    const DEMO_DURATION_MS = 60 * 60 * 1000;
+    const DEMO_START_KEY = 'spa_demo_start_v1';
+    const STORAGE_KEY = 'spa_manager_demo_v1';
+
+    function initDemoTimer() {
+      let startTime = Number(localStorage.getItem(DEMO_START_KEY));
+      if (!startTime) {
+        startTime = Date.now();
+        localStorage.setItem(DEMO_START_KEY, String(startTime));
+      }
+
+      function updateTimer() {
+        const elapsed = Date.now() - startTime;
+        const remaining = DEMO_DURATION_MS - elapsed;
+
+        if (remaining <= 0) {
+          document.getElementById('demoTimerBadge').textContent = 'Demo: Hết hạn';
+          document.getElementById('demoLockScreen').classList.remove('hidden');
+          document.getElementById('appContent').classList.add('pointer-events-none', 'select-none', 'blur-sm');
+          document.getElementById('bottomNav').classList.add('hidden');
+          return;
+        }
+
+        const totalSec = Math.floor(remaining / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        document.getElementById('demoTimerBadge').textContent = `Demo: ${mins}:${secs}`;
+      }
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+
+    function getDefaultData() {
+      const today = new Date();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      return {
+        customers: [
+          { id: 'c1', name: 'Nguyễn Thu Hà', phone: '0909123456', dob: `1995-${mm}-${dd}`, note: 'Gói chăm sóc da mặt' },
+          { id: 'c2', name: 'Trần Minh Anh', phone: '0918222333', dob: '1992-08-15', note: 'Gội đầu dưỡng sinh' }
+        ],
+        staff: [
+          { id: 's1', name: 'Lê Ngọc Mai', phone: '0933444555', dob: `1999-${mm}-${dd}`, role: 'Kỹ thuật viên' }
+        ],
+        payments: [
+          { id: 'p1', customerId: 'c1', customerName: 'Nguyễn Thu Hà', customerPhone: '0909123456', service: 'Chăm sóc da cơ bản', amount: 450000, method: 'transfer', createdAt: new Date().toISOString() }
+        ]
+      };
+    }
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
+    saveState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function formatDateVN(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function isBirthdayToday(dob) {
+      if (!dob) return false;
+      const today = new Date();
+      const [, m, d] = dob.split('-');
+      return Number(m) === (today.getMonth() + 1) && Number(d) === today.getDate();
+    }
+
+    function isTodayISO(isoString) {
+      const d = new Date(isoString);
+      const now = new Date();
+      return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }
+
+    function switchTab(tab) {
+      ['home', 'customers', 'staff'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          nav.classList.add('text-rose-600', 'font-semibold');
+          nav.classList.remove('text-slate-500');
+        } else {
+          nav.classList.remove('text-rose-600', 'font-semibold');
+          nav.classList.add('text-slate-500');
+        }
+      });
+    }
+
+    function addPerson(e, type) {
+      e.preventDefault();
+      if (type === 'customer') {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const dob = document.getElementById('custDob').value;
+        const note = document.getElementById('custNote').value.trim();
+        state.customers.unshift({ id: 'c_' + Date.now(), name, phone, dob, note });
+        e.target.reset();
+      } else {
+        const name = document.getElementById('staffName').value.trim();
+        const phone = document.getElementById('staffPhone').value.trim();
+        const dob = document.getElementById('staffDob').value;
+        const role = document.getElementById('staffRole').value.trim();
+        state.staff.unshift({ id: 's_' + Date.now(), name, phone, dob, role });
+        e.target.reset();
+      }
+      saveState();
+      renderAll();
+    }
+
+    function deletePerson(type, id) {
+      if (!confirm('Xóa mục này?')) return;
+      if (type === 'customer') {
+        state.customers = state.customers.filter(c => c.id !== id);
+      } else {
+        state.staff = state.staff.filter(s => s.id !== id);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('payCustomer').value;
+      const customer = state.customers.find(c => c.id === customerId);
+      if (!customer) return;
+
+      const service = document.getElementById('payService').value.trim();
+      const amount = Number(document.getElementById('payAmount').value);
+      const method = document.querySelector('input[name="payMethod"]:checked').value;
+
+      state.payments.unshift({
+        id: 'p_' + Date.now(),
+        customerId: customer.id,
+        customerName: customer.name,
+        customerPhone: customer.phone,
+        service,
+        amount,
+        method,
+        createdAt: new Date().toISOString()
+      });
+
+      e.target.reset();
+      saveState();
+      renderAll();
+    }
+
+    function togglePaymentMethod(id) {
+      const p = state.payments.find(item => item.id === id);
+      if (!p) return;
+      p.method = p.method === 'cash' ? 'transfer' : 'cash';
+      saveState();
+      renderAll();
+    }
+
+    function renderBirthdays() {
+      const custBdays = state.customers.filter(c => isBirthdayToday(c.dob)).map(c => ({ ...c, group: 'Khách hàng' }));
+      const staffBdays = state.staff.filter(s => isBirthdayToday(s.dob)).map(s => ({ ...s, group: 'Nhân viên' }));
+      const all = [...custBdays, ...staffBdays];
+
+      document.getElementById('birthdayCount').textContent = all.length;
+      const container = document.getElementById('birthdayList');
+
+      if (all.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Hôm nay không có sinh nhật nào.</p>`;
+        return;
+      }
+
+      container.innerHTML = all.map(person => `
+        <div class="flex items-center justify-between bg-rose-50/70 border border-rose-100 rounded-xl p-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-sm text-slate-800">${person.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${person.group === 'Khách hàng' ? 'bg-rose-200 text-rose-800' : 'bg-amber-200 text-amber-800'}">
+                ${person.group}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${person.phone} • ${formatDateVN(person.dob)}</p>
+          </div>
+          <div class="flex gap-1.5">
+            <a href="https://zalo.me/${person.phone}" target="_blank" class="bg-blue-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg">Zalo</a>
+            <a href="tel:${person.phone}" class="bg-emerald-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg">Gọi</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPayments() {
+      const todayPays = state.payments.filter(p => isTodayISO(p.createdAt));
+      const cashSum = todayPays.filter(p => p.method === 'cash').reduce((s, p) => s + p.amount, 0);
+      const transferSum = todayPays.filter(p => p.method === 'transfer').reduce((s, p) => s + p.amount, 0);
+
+      document.getElementById('todayCash').textContent = formatMoney(cashSum);
+      document.getElementById('todayTransfer').textContent = formatMoney(transferSum);
+      document.getElementById('todayTotalBadge').textContent = formatMoney(cashSum + transferSum);
+
+      const select = document.getElementById('payCustomer');
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">-- Chọn khách hàng --</option>` +
+        state.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+      select.value = currentVal;
+
+      const list = document.getElementById('paymentHistoryList');
+      if (state.payments.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có giao dịch nào.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.payments.slice(0, 20).map(p => {
+        const isTransfer = p.method === 'transfer';
+        const timeStr = new Date(p.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = new Date(p.createdAt).toLocaleDateString('vi-VN');
+        return `
+          <div class="flex items-center justify-between border border-slate-100 rounded-xl p-3 bg-slate-50/50">
+            <div>
+              <p class="text-sm font-semibold text-slate-800">${p.customerName}</p>
+              <p class="text-xs text-slate-500">${p.service} • ${timeStr} ${dateStr}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold text-slate-800">${formatMoney(p.amount)}</p>
+              <button onclick="togglePaymentMethod('${p.id}')" title="Bấm để đổi hình thức" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${isTransfer ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${isTransfer ? '☑ Chuyển khoản' : '☑ Tiền mặt'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('searchCustomer').value || '').toLowerCase();
+      const filtered = state.customers.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+      const list = document.getElementById('customerList');
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Không tìm thấy khách hàng.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const totalSpent = state.payments.filter(p => p.customerId === c.id).reduce((s, p) => s + p.amount, 0);
+        return `
+          <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between">
+            <div>
+              <p class="text-sm font-bold text-slate-800">${c.name}</p>
+              <p class="text-xs text-slate-500">SĐT: ${c.phone} • SN: ${formatDateVN(c.dob)}</p>
+              ${c.note ? `<p class="text-xs text-rose-600 mt-1">Ghi chú: ${c.note}</p>` : ''}
+              <p class="text-xs text-slate-600 font-medium mt-1">Đã chi tiêu: ${formatMoney(totalSpent)}</p>
+            </div>
+            <div class="flex flex-col gap-1.5 items-end">
+              <a href="tel:${c.phone}" class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-lg">Gọi</a>
+              <button onclick="deletePerson('customer', '${c.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStaff() {
+      const list = document.getElementById('staffList');
+      if (state.staff.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có nhân viên nào.</p>`;
+        return;
+      }
+      list.innerHTML = state.staff.map(s => `
+        <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-slate-800">${s.name}</p>
+            <p class="text-xs text-slate-500">${s.role || 'Nhân viên'} • SĐT: ${s.phone}</p>
+            <p class="text-xs text-slate-500">Ngày sinh: ${formatDateVN(s.dob)}</p>
+          </div>
+          <button onclick="deletePerson('staff', '${s.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
+        </div>
+      `).join('');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-spa-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.customers && data.staff && data.payments) {
+            state = data;
+            saveState();
+            renderAll();
+            alert('Khôi phục dữ liệu thành công!');
+          }
+        } catch {
+          alert('File sao lưu không hợp lệ.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById('todayLabel').textContent =
+        `Hôm nay: ${now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+      renderBirthdays();
+      renderPayments();
+      renderCustomers();
+      renderStaff();
+    }
+
+    initDemoTimer();
+    renderAll();
+  </script>
+</body>
+</html>
+7
