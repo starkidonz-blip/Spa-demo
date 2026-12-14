@@ -277,4 +277,994 @@
     <!-- TAB 3: GÓI LIỆU TRÌNH (ĐIỂM DANH BUỔI KHÔNG THU TIỀN) -->
     <section id="tab-packages" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h2 class="text-sm font-bold text-
+        <h2 class="text-sm font-bold text-slate-800 mb-1">Tạo gói liệu trình cho khách</h2>
+        <p class="text-[11px] text-slate-500 mb-3">Các buổi khách đến sau này điểm danh trong gói sẽ lưu lịch sử buổi đi mà không thu tiền thêm.</p>
+        <form id="packageForm" onsubmit="addTreatmentPackage(event)" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Khách hàng *</label>
+              <select id="pkgCustomer" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-rose-500">
+                <option value="">-- Chọn khách --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Tổng số buổi *</label>
+              <input id="pkgTotalSessions" type="number" inputmode="numeric" min="1" value="10" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-0.5">Tên gói liệu trình *</label>
+            <input id="pkgName" type="text" placeholder="VD: Liệu trình trị mụn chuyên sâu 10 buổi" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Giá gói (VNĐ - 0 nếu đã thu)</label>
+              <input id="pkgPrice" type="number" inputmode="numeric" min="0" placeholder="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Hình thức nếu thu tiền gói</label>
+              <select id="pkgMethod" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-rose-500">
+                <option value="transfer">🏦 Chuyển khoản</option>
+                <option value="cash">💵 Tiền mặt</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Tạo gói liệu trình
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">Danh sách liệu trình đang theo dõi</h2>
+          <span id="pkgCountBadge" class="text-xs bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-full">0 gói</span>
+        </div>
+        <div id="packageList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DỊCH VỤ SPA -->
+    <section id="tab-services" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="srvFormTitle" class="text-sm font-bold text-slate-800">Thêm dịch vụ / liệu trình</h2>
+          <button type="button" id="srvCancelEditBtn" onclick="cancelEditService()" class="hidden text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+            Hủy sửa
+          </button>
+        </div>
+        <form id="srvForm" onsubmit="saveServiceItem(event)" class="space-y-2.5">
+          <input type="hidden" id="srvEditId" value="" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="srvName" type="text" placeholder="Tên dịch vụ *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="srvPrice" type="number" inputmode="numeric" placeholder="Đơn giá (VNĐ) *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+          <button id="srvSubmitBtn" type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Thêm dịch vụ
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Danh mục dịch vụ của tiệm</h2>
+        <div id="serviceList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: NHÂN VIÊN -->
+    <section id="tab-staff" class="hidden space-y-4">
+      <div id="staffFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="staffFormTitle" class="text-sm font-bold text-slate-800">Thêm nhân viên tiệm</h2>
+          <button type="button" id="staffCancelEditBtn" onclick="cancelEditPerson('staff')" class="hidden text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+            Hủy sửa
+          </button>
+        </div>
+        <form id="staffForm" onsubmit="savePerson(event, 'staff')" class="space-y-2.5">
+          <input type="hidden" id="staffEditId" value="" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="staffName" type="text" placeholder="Tên nhân viên *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="staffPhone" type="tel" inputmode="tel" placeholder="Số điện thoại *" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ngày sinh</label>
+              <input id="staffDob" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Vị trí / Chức vụ</label>
+              <input id="staffRole" type="text" placeholder="VD: Kỹ thuật viên" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+          <button id="staffSubmitBtn" type="submit" class="w-full bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Thêm nhân viên
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Danh sách nhân viên</h2>
+        <div id="staffList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Thanh điều hướng 5 tab -->
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 safe-bottom z-30">
+    <div class="max-w-lg mx-auto grid grid-cols-5 text-[10px] font-medium">
+      <button onclick="switchTab('home')" id="nav-home" class="py-2 flex flex-col items-center gap-0.5 text-rose-600 font-semibold">
+        <span class="text-base">📊</span>
+        <span>Doanh thu</span>
+      </button>
+      <button onclick="switchTab('customers')" id="nav-customers" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">💆‍♀️</span>
+        <span>Khách</span>
+      </button>
+      <button onclick="switchTab('packages')" id="nav-packages" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">🎟️</span>
+        <span>Liệu trình</span>
+      </button>
+      <button onclick="switchTab('services')" id="nav-services" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">✨</span>
+        <span>Dịch vụ</span>
+      </button>
+      <button onclick="switchTab('staff')" id="nav-staff" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">👩‍⚕️</span>
+        <span>Nhân viên</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const DEMO_DURATION_MS = 60 * 60 * 1000;
+    const DEMO_START_KEY = 'spa_demo_start_v4';
+    const STORAGE_KEY = 'spa_manager_demo_v4';
+
+    let revenueMode = 'day';
+
+    function getTodayYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getFirstDayOfMonthYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}-01`;
+    }
+
+    function initDemoTimer() {
+      let startTime = Number(localStorage.getItem(DEMO_START_KEY));
+      if (!startTime) {
+        startTime = Date.now();
+        localStorage.setItem(DEMO_START_KEY, String(startTime));
+      }
+
+      function updateTimer() {
+        const elapsed = Date.now() - startTime;
+        const remaining = DEMO_DURATION_MS - elapsed;
+
+        if (remaining <= 0) {
+          document.getElementById('demoTimerBadge').textContent = 'Demo: Hết hạn';
+          document.getElementById('demoLockScreen').classList.remove('hidden');
+          document.getElementById('appContent').classList.add('pointer-events-none', 'select-none', 'blur-sm');
+          document.getElementById('bottomNav').classList.add('hidden');
+          return;
+        }
+
+        const totalSec = Math.floor(remaining / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        document.getElementById('demoTimerBadge').textContent = `Demo: ${mins}:${secs}`;
+      }
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+
+    function getDefaultData() {
+      const today = new Date();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const todayYMD = getTodayYMD();
+
+      return {
+        customers: [
+          { id: 'c1', name: 'Nguyễn Thu Hà', phone: '0909123456', dob: `1995-${mm}-${dd}`, note: 'Gói chăm sóc da mặt' },
+          { id: 'c2', name: 'Trần Minh Anh', phone: '0918222333', dob: '1992-08-15', note: 'Gội đầu dưỡng sinh' }
+        ],
+        staff: [
+          { id: 's1', name: 'Lê Ngọc Mai', phone: '0933444555', dob: `1999-${mm}-${dd}`, role: 'Kỹ thuật viên' },
+          { id: 's2', name: 'Phạm Bảo Trâm', phone: '0977888999', dob: '1997-04-20', role: 'Chuyên viên chăm sóc da' }
+        ],
+        services: [
+          { id: 'sv1', name: 'Chăm sóc da mặt chuyên sâu', price: 450000 },
+          { id: 'sv2', name: 'Gội đầu dưỡng sinh thảo dược', price: 250000 },
+          { id: 'sv3', name: 'Massage body đá nóng', price: 550000 },
+          { id: 'sv4', name: 'Triệt lông công nghệ cao', price: 600000 }
+        ],
+        packages: [
+          {
+            id: 'pkg1',
+            customerId: 'c1',
+            customerName: 'Nguyễn Thu Hà',
+            customerPhone: '0909123456',
+            name: 'Liệu trình trẻ hóa da 10 buổi',
+            totalSessions: 10,
+            sessions: [
+              { id: 'ses1', sessionNumber: 1, date: todayYMD, staffName: 'Lê Ngọc Mai', note: 'Buổi đầu soi da & làm sạch' }
+            ]
+          }
+        ],
+        payments: [
+          {
+            id: 'p1',
+            customerId: 'c1',
+            customerName: 'Nguyễn Thu Hà',
+            customerPhone: '0909123456',
+            staffId: 's1',
+            staffName: 'Lê Ngọc Mai',
+            service: 'Chăm sóc da mặt chuyên sâu',
+            amount: 450000,
+            method: 'transfer',
+            serviceDate: todayYMD,
+            createdAt: new Date().toISOString()
+          }
+        ]
+      };
+    }
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
+    if (!state.services) state.services = getDefaultData().services;
+    if (!state.packages) state.packages = [];
+    saveState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function formatDateVN(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function isBirthdayToday(dob) {
+      if (!dob) return false;
+      const today = new Date();
+      const [, m, d] = dob.split('-');
+      return Number(m) === (today.getMonth() + 1) && Number(d) === today.getDate();
+    }
+
+    function switchTab(tab) {
+      ['home', 'customers', 'packages', 'services', 'staff'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          nav.classList.add('text-rose-600', 'font-semibold');
+          nav.classList.remove('text-slate-500');
+        } else {
+          nav.classList.remove('text-rose-600', 'font-semibold');
+          nav.classList.add('text-slate-500');
+        }
+      });
+    }
+
+    function setRevenueMode(mode) {
+      revenueMode = mode;
+      ['day', 'month', 'custom'].forEach(m => {
+        const btn = document.getElementById(`rev-btn-${m}`);
+        if (m === mode) {
+          btn.classList.add('bg-white', 'text-rose-600', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-rose-600', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      const customBox = document.getElementById('customDateRangeBox');
+      if (mode === 'custom') {
+        customBox.classList.remove('hidden');
+        const startInput = document.getElementById('filterStartDate');
+        const endInput = document.getElementById('filterEndDate');
+        if (!startInput.value) startInput.value = getFirstDayOfMonthYMD();
+        if (!endInput.value) endInput.value = getTodayYMD();
+      } else {
+        customBox.classList.add('hidden');
+      }
+
+      renderRevenueBoard();
+    }
+
+    function getFilteredPayments() {
+      const todayYMD = getTodayYMD();
+      const currentYM = todayYMD.slice(0, 7);
+
+      return state.payments.filter(p => {
+        const pDate = p.serviceDate || (p.createdAt ? p.createdAt.slice(0, 10) : todayYMD);
+        if (revenueMode === 'day') return pDate === todayYMD;
+        if (revenueMode === 'month') return pDate.startsWith(currentYM);
+        if (revenueMode === 'custom') {
+          const start = document.getElementById('filterStartDate').value;
+          const end = document.getElementById('filterEndDate').value;
+          if (start && pDate < start) return false;
+          if (end && pDate > end) return false;
+          return true;
+        }
+        return true;
+      });
+    }
+
+    function renderRevenueBoard() {
+      const filtered = getFilteredPayments();
+      const cashSum = filtered.filter(p => p.method === 'cash').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const transferSum = filtered.filter(p => p.method === 'transfer').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const total = cashSum + transferSum;
+
+      document.getElementById('periodCash').textContent = formatMoney(cashSum);
+      document.getElementById('periodTransfer').textContent = formatMoney(transferSum);
+      document.getElementById('periodTotal').textContent = formatMoney(total);
+      document.getElementById('filterBillCount').textContent = `${filtered.length} phiếu`;
+
+      const label = document.getElementById('revenuePeriodLabel');
+      if (revenueMode === 'day') {
+        label.textContent = `Tổng doanh thu hôm nay (${formatDateVN(getTodayYMD())})`;
+      } else if (revenueMode === 'month') {
+        const now = new Date();
+        label.textContent = `Tổng doanh thu tháng ${now.getMonth() + 1}/${now.getFullYear()}`;
+      } else {
+        const start = document.getElementById('filterStartDate').value;
+        const end = document.getElementById('filterEndDate').value;
+        label.textContent = `Doanh thu từ ${formatDateVN(start)} đến ${formatDateVN(end)}`;
+        if (start && end && start <= end) {
+          const diffDays = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+          document.getElementById('customRangeNote').textContent = `Khoảng thời gian đang xem: ${diffDays} ngày`;
+        } else if (start && end && start > end) {
+          document.getElementById('customRangeNote').textContent = `⚠️ Ngày bắt đầu đang lớn hơn ngày kết thúc`;
+        } else {
+          document.getElementById('customRangeNote').textContent = '';
+        }
+      }
+
+      renderPaymentHistory(filtered);
+    }
+
+    // --- GÓI LIỆU TRÌNH & ĐIỂM DANH BUỔI KHÔNG THU TIỀN ---
+    function addTreatmentPackage(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('pkgCustomer').value;
+      const customer = state.customers.find(c => c.id === customerId);
+      if (!customer) return;
+
+      const name = document.getElementById('pkgName').value.trim();
+      const totalSessions = Math.max(1, Number(document.getElementById('pkgTotalSessions').value) || 10);
+      const price = Math.max(0, Number(document.getElementById('pkgPrice').value) || 0);
+      const method = document.getElementById('pkgMethod').value;
+
+      state.packages.unshift({
+        id: 'pkg_' + Date.now(),
+        customerId: customer.id,
+        customerName: customer.name,
+        customerPhone: customer.phone,
+        name,
+        totalSessions,
+        sessions: []
+      });
+
+      // Nếu khách thanh toán tiền gói ngay lúc tạo thì ghi 1 phiếu thu gói
+      if (price > 0) {
+        const defaultStaff = state.staff[0] || { id: '', name: 'Lễ tân / Chủ tiệm' };
+        state.payments.unshift({
+          id: 'p_' + Date.now(),
+          customerId: customer.id,
+          customerName: customer.name,
+          customerPhone: customer.phone,
+          staffId: defaultStaff.id,
+          staffName: defaultStaff.name,
+          service: `${name} (${totalSessions} buổi)`,
+          amount: price,
+          method,
+          serviceDate: getTodayYMD(),
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      e.target.reset();
+      document.getElementById('pkgTotalSessions').value = 10;
+      document.getElementById('pkgPrice').value = 0;
+      saveState();
+      renderAll();
+    }
+
+    function openSessionModal(pkgId) {
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (!pkg) return;
+      const used = pkg.sessions.length;
+      if (used >= pkg.totalSessions) {
+        alert('Gói liệu trình này đã đi đủ số buổi.');
+        return;
+      }
+      document.getElementById('sessionPkgId').value = pkg.id;
+      document.getElementById('sessionModalSubtitle').textContent =
+        `${pkg.customerName} • ${pkg.name} (Sắp đi buổi ${used + 1}/${pkg.totalSessions})`;
+      document.getElementById('sessionDate').value = getTodayYMD();
+      document.getElementById('sessionNote').value = '';
+
+      const sSelect = document.getElementById('sessionStaff');
+      sSelect.innerHTML = `<option value="">-- Chọn NV --</option>` +
+        state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      if (state.staff[0]) sSelect.value = state.staff[0].name;
+
+      document.getElementById('sessionModal').classList.remove('hidden');
+    }
+
+    function closeSessionModal() {
+      document.getElementById('sessionModal').classList.add('hidden');
+    }
+
+    function confirmCheckInSession(e) {
+      e.preventDefault();
+      const pkgId = document.getElementById('sessionPkgId').value;
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (!pkg) return;
+
+      const date = document.getElementById('sessionDate').value || getTodayYMD();
+      const staffName = document.getElementById('sessionStaff').value || 'Nhân viên';
+      const note = document.getElementById('sessionNote').value.trim();
+
+      pkg.sessions.push({
+        id: 'ses_' + Date.now(),
+        sessionNumber: pkg.sessions.length + 1,
+        date,
+        staffName,
+        note
+      });
+
+      closeSessionModal();
+      saveState();
+      renderPackages();
+    }
+
+    function undoLastSession(pkgId) {
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (!pkg || pkg.sessions.length === 0) return;
+      const last = pkg.sessions[pkg.sessions.length - 1];
+      if (!confirm(`Hủy điểm danh buổi ${last.sessionNumber}/${pkg.totalSessions} ngày ${formatDateVN(last.date)}?`)) return;
+      pkg.sessions.pop();
+      saveState();
+      renderPackages();
+    }
+
+    function deletePackage(pkgId) {
+      if (!confirm('Xóa gói liệu trình này?')) return;
+      state.packages = state.packages.filter(p => p.id !== pkgId);
+      saveState();
+      renderPackages();
+    }
+
+    function renderPackages() {
+      const list = document.getElementById('packageList');
+      document.getElementById('pkgCountBadge').textContent = `${state.packages.length} gói`;
+
+      if (state.packages.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa có gói liệu trình nào.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.packages.map(pkg => {
+        const used = pkg.sessions.length;
+        const total = pkg.totalSessions;
+        const remain = Math.max(0, total - used);
+        const isDone = used >= total;
+        const pct = Math.min(100, Math.round((used / total) * 100));
+
+        const sessionsHtml = pkg.sessions.length === 0
+          ? `<p class="text-[11px] text-slate-400 italic">Chưa có buổi nào điểm danh.</p>`
+          : pkg.sessions.slice().reverse().map(ses => `
+              <div class="flex items-center justify-between text-[11px] bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+                <div>
+                  <span class="font-semibold text-slate-700">Buổi ${ses.sessionNumber}/${total}</span>
+                  <span class="text-slate-500">• ${formatDateVN(ses.date)}</span>
+                  <span class="text-slate-600">• NV: ${ses.staffName}</span>
+                  ${ses.note ? `<p class="text-slate-500 mt-0.5">Ghi chú: ${ses.note}</p>` : ''}
+                </div>
+                <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded shrink-0">0đ</span>
+              </div>
+            `).join('');
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3.5 bg-white space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-sm font-bold text-slate-800">${pkg.customerName}</p>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isDone ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-700'}">
+                    ${isDone ? 'Hoàn tất gói' : `Còn ${remain} buổi`}
+                  </span>
+                </div>
+                <p class="text-xs font-semibold text-rose-600 mt-0.5">🎟️ ${pkg.name}</p>
+                <p class="text-[11px] text-slate-500">SĐT: ${pkg.customerPhone} • Tiến độ: <b>${used}/${total} buổi</b></p>
+              </div>
+              <button onclick="deletePackage('${pkg.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-rose-500'} transition-all" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openSessionModal('${pkg.id}')" ${isDone ? 'disabled' : ''} class="flex-1 ${isDone ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-semibold py-2 rounded-xl transition">
+                ${isDone ? 'Đã đi đủ số buổi' : `+ Điểm danh buổi ${used + 1}/${total} (0đ)`}
+              </button>
+              ${used > 0 ? `
+                <button type="button" onclick="undoLastSession('${pkg.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium px-2.5 py-2 rounded-xl">
+                  Hoàn tác buổi
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="pt-1 border-t border-slate-100 space-y-1.5">
+              <p class="text-[11px] font-semibold text-slate-600">Lịch sử buổi đã đến:</p>
+              <div class="max-h-36 overflow-y-auto space-y-1.5 pr-0.5">
+                ${sessionsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- CHỈNH SỬA KHÁCH HÀNG & NHÂN VIÊN (CÂY BÚT CHÌ) ---
+    function startEditPerson(type, id) {
+      if (type === 'customer') {
+        const c = state.customers.find(item => item.id === id);
+        if (!c) return;
+        document.getElementById('custEditId').value = c.id;
+        document.getElementById('custName').value = c.name;
+        document.getElementById('custPhone').value = c.phone;
+        document.getElementById('custDob').value = c.dob;
+        document.getElementById('custNote').value = c.note || '';
+        document.getElementById('custFormTitle').textContent = '✏️ Sửa thông tin khách hàng';
+        document.getElementById('custSubmitBtn').textContent = 'Lưu thay đổi';
+        document.getElementById('custSubmitBtn').classList.replace('bg-rose-600', 'bg-amber-600');
+        document.getElementById('custCancelEditBtn').classList.remove('hidden');
+        document.getElementById('custFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const s = state.staff.find(item => item.id === id);
+        if (!s) return;
+        document.getElementById('staffEditId').value = s.id;
+        document.getElementById('staffName').value = s.name;
+        document.getElementById('staffPhone').value = s.phone;
+        document.getElementById('staffDob').value = s.dob;
+        document.getElementById('staffRole').value = s.role || '';
+        document.getElementById('staffFormTitle').textContent = '✏️ Sửa thông tin nhân viên';
+        document.getElementById('staffSubmitBtn').textContent = 'Lưu thay đổi';
+        document.getElementById('staffSubmitBtn').classList.replace('bg-slate-800', 'bg-amber-600');
+        document.getElementById('staffCancelEditBtn').classList.remove('hidden');
+        document.getElementById('staffFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function cancelEditPerson(type) {
+      if (type === 'customer') {
+        document.getElementById('custEditId').value = '';
+        document.getElementById('custForm').reset();
+        document.getElementById('custFormTitle').textContent = 'Thêm khách hàng mới';
+        document.getElementById('custSubmitBtn').textContent = '+ Thêm khách hàng';
+        document.getElementById('custSubmitBtn').classList.replace('bg-amber-600', 'bg-rose-600');
+        document.getElementById('custCancelEditBtn').classList.add('hidden');
+      } else {
+        document.getElementById('staffEditId').value = '';
+        document.getElementById('staffForm').reset();
+        document.getElementById('staffFormTitle').textContent = 'Thêm nhân viên tiệm';
+        document.getElementById('staffSubmitBtn').textContent = '+ Thêm nhân viên';
+        document.getElementById('staffSubmitBtn').classList.replace('bg-amber-600', 'bg-slate-800');
+        document.getElementById('staffCancelEditBtn').classList.add('hidden');
+      }
+    }
+
+    function savePerson(e, type) {
+      e.preventDefault();
+      if (type === 'customer') {
+        const editId = document.getElementById('custEditId').value;
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const dob = document.getElementById('custDob').value;
+        const note = document.getElementById('custNote').value.trim();
+
+        if (editId) {
+          const idx = state.customers.findIndex(c => c.id === editId);
+          if (idx !== -1) {
+            state.customers[idx] = { ...state.customers[idx], name, phone, dob, note };
+            state.payments.forEach(p => {
+              if (p.customerId === editId) {
+                p.customerName = name;
+                p.customerPhone = phone;
+              }
+            });
+            state.packages.forEach(pkg => {
+              if (pkg.customerId === editId) {
+                pkg.customerName = name;
+                pkg.customerPhone = phone;
+              }
+            });
+          }
+          cancelEditPerson('customer');
+        } else {
+          state.customers.unshift({ id: 'c_' + Date.now(), name, phone, dob, note });
+          e.target.reset();
+        }
+      } else {
+        const editId = document.getElementById('staffEditId').value;
+        const name = document.getElementById('staffName').value.trim();
+        const phone = document.getElementById('staffPhone').value.trim();
+        const dob = document.getElementById('staffDob').value;
+        const role = document.getElementById('staffRole').value.trim();
+
+        if (editId) {
+          const idx = state.staff.findIndex(s => s.id === editId);
+          if (idx !== -1) {
+            state.staff[idx] = { ...state.staff[idx], name, phone, dob, role };
+            state.payments.forEach(p => {
+              if (p.staffId === editId) {
+                p.staffName = name;
+              }
+            });
+          }
+          cancelEditPerson('staff');
+        } else {
+          state.staff.unshift({ id: 's_' + Date.now(), name, phone, dob, role });
+          e.target.reset();
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function deletePerson(type, id) {
+      if (!confirm('Xóa mục này?')) return;
+      if (type === 'customer') {
+        if (document.getElementById('custEditId').value === id) cancelEditPerson('customer');
+        state.customers = state.customers.filter(c => c.id !== id);
+      } else {
+        if (document.getElementById('staffEditId').value === id) cancelEditPerson('staff');
+        state.staff = state.staff.filter(s => s.id !== id);
+      }
+      saveState();
+      renderAll();
+    }
+
+    // --- CHỈNH SỬA DỊCH VỤ (CÂY BÚT CHÌ) ---
+    function startEditService(id) {
+      const sv = state.services.find(item => item.id === id);
+      if (!sv) return;
+      document.getElementById('srvEditId').value = sv.id;
+      document.getElementById('srvName').value = sv.name;
+      document.getElementById('srvPrice').value = sv.price;
+      document.getElementById('srvFormTitle').textContent = '✏️ Sửa gói dịch vụ';
+      document.getElementById('srvSubmitBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('srvSubmitBtn').classList.replace('bg-rose-600', 'bg-amber-600');
+      document.getElementById('srvCancelEditBtn').classList.remove('hidden');
+    }
+
+    function cancelEditService() {
+      document.getElementById('srvEditId').value = '';
+      document.getElementById('srvForm').reset();
+      document.getElementById('srvFormTitle').textContent = 'Thêm dịch vụ / liệu trình';
+      document.getElementById('srvSubmitBtn').textContent = '+ Thêm dịch vụ';
+      document.getElementById('srvSubmitBtn').classList.replace('bg-amber-600', 'bg-rose-600');
+      document.getElementById('srvCancelEditBtn').classList.add('hidden');
+    }
+
+    function saveServiceItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('srvEditId').value;
+      const name = document.getElementById('srvName').value.trim();
+      const price = Number(document.getElementById('srvPrice').value);
+
+      if (editId) {
+        const idx = state.services.findIndex(s => s.id === editId);
+        if (idx !== -1) state.services[idx] = { ...state.services[idx], name, price };
+        cancelEditService();
+      } else {
+        state.services.unshift({ id: 'sv_' + Date.now(), name, price });
+        e.target.reset();
+      }
+      saveState();
+      renderAll();
+    }
+
+    function deleteServiceItem(id) {
+      if (!confirm('Xóa dịch vụ này?')) return;
+      if (document.getElementById('srvEditId').value === id) cancelEditService();
+      state.services = state.services.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function onSelectServicePreset() {
+      const id = document.getElementById('payServiceSelect').value;
+      const srv = state.services.find(s => s.id === id);
+      if (srv) {
+        document.getElementById('payService').value = srv.name;
+        document.getElementById('payAmount').value = srv.price;
+      }
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('payCustomer').value;
+      const staffId = document.getElementById('payStaff').value;
+      const customer = state.customers.find(c => c.id === customerId);
+      const staffMember = state.staff.find(s => s.id === staffId);
+      if (!customer || !staffMember) return;
+
+      const service = document.getElementById('payService').value.trim();
+      const amount = Number(document.getElementById('payAmount').value);
+      const serviceDate = document.getElementById('payDate').value || getTodayYMD();
+      const method = document.querySelector('input[name="payMethod"]:checked').value;
+
+      state.payments.unshift({
+        id: 'p_' + Date.now(),
+        customerId: customer.id,
+        customerName: customer.name,
+        customerPhone: customer.phone,
+        staffId: staffMember.id,
+        staffName: staffMember.name,
+        service,
+        amount,
+        method,
+        serviceDate,
+        createdAt: new Date().toISOString()
+      });
+
+      e.target.reset();
+      document.getElementById('payDate').value = getTodayYMD();
+      saveState();
+      renderAll();
+    }
+
+    function togglePaymentMethod(id) {
+      const p = state.payments.find(item => item.id === id);
+      if (!p) return;
+      p.method = p.method === 'cash' ? 'transfer' : 'cash';
+      saveState();
+      renderRevenueBoard();
+    }
+
+    function renderBirthdays() {
+      const custBdays = state.customers.filter(c => isBirthdayToday(c.dob)).map(c => ({ ...c, group: 'Khách hàng' }));
+      const staffBdays = state.staff.filter(s => isBirthdayToday(s.dob)).map(s => ({ ...s, group: 'Nhân viên' }));
+      const all = [...custBdays, ...staffBdays];
+
+      document.getElementById('birthdayCount').textContent = all.length;
+      const container = document.getElementById('birthdayList');
+
+      if (all.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Hôm nay không có sinh nhật nào.</p>`;
+        return;
+      }
+
+      container.innerHTML = all.map(person => `
+        <div class="flex items-center justify-between bg-rose-50/70 border border-rose-100 rounded-xl p-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-sm text-slate-800">${person.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${person.group === 'Khách hàng' ? 'bg-rose-200 text-rose-800' : 'bg-amber-200 text-amber-800'}">
+                ${person.group}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${person.phone} • ${formatDateVN(person.dob)}</p>
+          </div>
+          <div class="flex gap-1.5">
+            <a href="https://zalo.me/${person.phone}" target="_blank" class="bg-blue-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg">Zalo</a>
+            <a href="tel:${person.phone}" class="bg-emerald-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg">Gọi</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFormDropdowns() {
+      const custOptions = `<option value="">-- Chọn khách --</option>` +
+        state.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+
+      const custSelect = document.getElementById('payCustomer');
+      const curCust = custSelect.value;
+      custSelect.innerHTML = custOptions;
+      custSelect.value = curCust;
+
+      const pkgCustSelect = document.getElementById('pkgCustomer');
+      const curPkgCust = pkgCustSelect.value;
+      pkgCustSelect.innerHTML = custOptions;
+      pkgCustSelect.value = curPkgCust;
+
+      const staffSelect = document.getElementById('payStaff');
+      const curStaff = staffSelect.value;
+      staffSelect.innerHTML = `<option value="">-- Chọn NV --</option>` +
+        state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      staffSelect.value = curStaff;
+
+      const srvSelect = document.getElementById('payServiceSelect');
+      srvSelect.innerHTML = `<option value="">-- Chọn nhanh từ danh mục dịch vụ --</option>` +
+        state.services.map(sv => `<option value="${sv.id}">${sv.name} (${formatMoney(sv.price)})</option>`).join('');
+    }
+
+    function renderPaymentHistory(listData) {
+      const list = document.getElementById('paymentHistoryList');
+      if (!listData || listData.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Không có phiếu thu nào trong khoảng thời gian này.</p>`;
+        return;
+      }
+
+      list.innerHTML = listData.map(p => {
+        const isTransfer = p.method === 'transfer';
+        const dStr = formatDateVN(p.serviceDate || (p.createdAt ? p.createdAt.slice(0, 10) : getTodayYMD()));
+        return `
+          <div class="flex items-start justify-between border border-slate-100 rounded-xl p-3 bg-slate-50/50 gap-2">
+            <div class="space-y-0.5">
+              <p class="text-sm font-bold text-slate-800">${p.customerName}</p>
+              <p class="text-xs text-rose-600 font-medium">✨ ${p.service}</p>
+              <p class="text-[11px] text-slate-500">👩‍⚕️ NV làm: <span class="font-medium text-slate-700">${p.staffName || 'Chưa rõ'}</span> • Ngày: ${dStr}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold text-slate-800">${formatMoney(p.amount)}</p>
+              <button onclick="togglePaymentMethod('${p.id}')" title="Bấm để đổi hình thức" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${isTransfer ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${isTransfer ? '☑ Chuyển khoản' : '☑ Tiền mặt'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('searchCustomer').value || '').toLowerCase();
+      const filtered = state.customers.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+      const list = document.getElementById('customerList');
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Không tìm thấy khách hàng.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const totalSpent = state.payments.filter(p => p.customerId === c.id).reduce((s, p) => s + Number(p.amount || 0), 0);
+        const custPkgs = state.packages.filter(pkg => pkg.customerId === c.id);
+        const pkgSummary = custPkgs.length > 0
+          ? `<p class="text-[11px] text-emerald-700 font-medium mt-0.5">🎟️ Liệu trình: ${custPkgs.map(p => `${p.name} (${p.sessions.length}/${p.totalSessions} buổi)`).join(', ')}</p>`
+          : '';
+        return `
+          <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-slate-800">${c.name}</p>
+              <p class="text-xs text-slate-500">SĐT: ${c.phone} • SN: ${formatDateVN(c.dob)}</p>
+              ${c.note ? `<p class="text-xs text-rose-600 mt-1">Ghi chú: ${c.note}</p>` : ''}
+              ${pkgSummary}
+              <p class="text-xs text-slate-600 font-medium mt-1">Đã chi tiêu: ${formatMoney(totalSpent)}</p>
+            </div>
+            <div class="flex flex-col gap-1.5 items-end shrink-0">
+              <div class="flex items-center gap-1.5">
+                <button onclick="startEditPerson('customer', '${c.id}')" title="Sửa khách hàng" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-medium px-2 py-1 rounded-lg">
+                  ✏️ Sửa
+                </button>
+                <a href="tel:${c.phone}" class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-lg">Gọi</a>
+              </div>
+              <button onclick="deletePerson('customer', '${c.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderServices() {
+      const list = document.getElementById('serviceList');
+      if (state.services.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có dịch vụ nào.</p>`;
+        return;
+      }
+      list.innerHTML = state.services.map(sv => `
+        <div class="border border-slate-100 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-800">${sv.name}</p>
+            <p class="text-xs font-bold text-rose-600 mt-0.5">${formatMoney(sv.price)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="startEditService('${sv.id}')" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-medium px-2 py-1 rounded-lg">
+              ✏️ Sửa
+            </button>
+            <button onclick="deleteServiceItem('${sv.id}')" class="text-xs text-slate-400 hover:text-red-500">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStaff() {
+      const list = document.getElementById('staffList');
+      if (state.staff.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có nhân viên nào.</p>`;
+        return;
+      }
+      list.innerHTML = state.staff.map(s => {
+        const countDone = state.payments.filter(p => p.staffId === s.id).length;
+        return `
+          <div class="border border-slate-100 rounded-xl p-3 flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-slate-800">${s.name}</p>
+              <p class="text-xs text-slate-500">${s.role || 'Nhân viên'} • SĐT: ${s.phone}</p>
+              <p class="text-xs text-slate-500">Ngày sinh: ${formatDateVN(s.dob)} • Đã làm: ${countDone} lượt</p>
+            </div>
+            <div class="flex flex-col gap-1.5 items-end shrink-0">
+              <button onclick="startEditPerson('staff', '${s.id}')" title="Sửa nhân viên" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-medium px-2 py-1 rounded-lg">
+                ✏️ Sửa
+              </button>
+              <button onclick="deletePerson('staff', '${s.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-spa-${getTodayYMD()}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.customers && data.staff && data.payments) {
+            state = data;
+            if (!state.services) state.services = [];
+            if (!state.packages) state.packages = [];
+            saveState();
+            renderAll();
+            alert('Khôi phục dữ liệu thành công!');
+          }
+        } catch {
+          alert('File sao lưu không hợp lệ.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById('todayLabel').textContent =
+        `Hôm nay: ${now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+      if (!document.getElementById('payDate').value) {
+        document.getElementById('payDate').value = getTodayYMD();
+      }
+      renderBirthdays();
+      renderFormDropdowns();
+      renderRevenueBoard();
+      renderPackages();
+      renderCustomers();
+      renderServices();
+      renderStaff();
+    }
+
+    initDemoTimer();
+    renderAll();
+  </script>
+</body>
+</html>
