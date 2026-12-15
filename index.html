@@ -512,17 +512,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // Dán cấu hình Firebase của bạn vào đây để bật đồng bộ điện thoại / iPad / máy tính:
     const FIREBASE_CONFIG = {
-      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  apiKey: "AIzaSyA-zvk9ay_D0xfu5VvFfIv3A7LJTrAcz5I",
-  authDomain: "quan-ly-spa1.firebaseapp.com",
-  projectId: "quan-ly-spa1",
-  storageBucket: "quan-ly-spa1.firebasestorage.app",
-  messagingSenderId: "902326093030",
-  appId: "1:902326093030:web:2f147ef2cec00ad5cc6727",
-  measurementId: "G-5LTHC4D847"
-};
+      apiKey: "AIzaSyA-zvk9ay_D0xfu5VvFfIv3A7LJTrAcz5I",
+      authDomain: "quan-ly-spa1.firebaseapp.com",
+      projectId: "quan-ly-spa1",
+      storageBucket: "quan-ly-spa1.firebasestorage.app",
+      messagingSenderId: "902326093030",
+      appId: "1:902326093030:web:2f147ef2cec00ad5cc6727",
+      measurementId: "G-5LTHC4D847"
     };
 
     const LAST_WS_KEY = 'spa_last_workspace_v1';
@@ -649,7 +646,6 @@
         document.getElementById('authGateScreen').classList.remove('hidden');
       }
 
-      // Tự động bật Giao diện PC trên màn hình rộng (iPad / máy tính >= 768px) nếu chưa từng chọn thủ công
       const savedPref = localStorage.getItem(UI_MODE_KEY);
       if (savedPref === '1' || savedPref === '0') {
         applyDesktopMode(savedPref === '1');
