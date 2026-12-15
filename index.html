@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Quản Lý Spa" />
-  <title>Quản Lý Spa - Chính Thức</title>
+  <title>Quản Lý Spa - Đồng Bộ Đa Thiết Bị</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -18,28 +18,69 @@
     .safe-bottom {
       padding-bottom: env(safe-area-inset-bottom, 12px);
     }
+    /* Chế độ giao diện máy tính / màn hình rộng */
+    body.desktop-ui {
+      padding-bottom: 40px;
+    }
+    body.desktop-ui #appContent,
+    body.desktop-ui header .inner-wrap,
+    body.desktop-ui #bottomNav .inner-wrap {
+      max-width: 72rem !important; /* max-w-6xl */
+    }
+    @media (min-width: 768px) {
+      body.desktop-ui #tab-home.active-tab {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        align-items: start;
+      }
+      body.desktop-ui #tab-customers.active-tab,
+      body.desktop-ui #tab-packages.active-tab,
+      body.desktop-ui #tab-services.active-tab,
+      body.desktop-ui #tab-staff.active-tab {
+        display: grid;
+        grid-template-columns: 26rem minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      body.desktop-ui #customerList,
+      body.desktop-ui #packageList,
+      body.desktop-ui #serviceList,
+      body.desktop-ui #staffList {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
   </style>
 </head>
 <body class="text-slate-800">
 
-  <!-- Màn hình đăng nhập Passcode -->
+  <!-- Màn hình đăng nhập Workspace (Mã tiệm + Passcode) -->
   <div id="authGateScreen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-6">
     <div class="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 text-center">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold">
-        🔐
+        ☁️
       </div>
       <div>
         <h2 class="text-lg font-bold text-slate-900">Đăng nhập Quản Lý Spa</h2>
-        <p class="text-xs text-slate-500 mt-1">Nhập mã passcode để mở sổ khách hàng, liệu trình & doanh thu</p>
+        <p class="text-xs text-slate-500 mt-1">Dùng chung Mã tiệm & Passcode trên điện thoại, iPad và máy tính</p>
       </div>
-      <form onsubmit="verifyPasscode(event)" class="space-y-3">
-        <input id="passcodeInput" type="password" inputmode="numeric" maxlength="12" placeholder="Nhập passcode (mặc định: 1234)" required class="w-full text-center tracking-widest rounded-xl border border-slate-300 px-3 py-3 text-base font-semibold focus:outline-none focus:border-rose-500" />
-        <p id="passcodeError" class="hidden text-xs text-red-600 font-medium">Passcode không đúng, vui lòng thử lại.</p>
+      <form onsubmit="verifyWorkspaceLogin(event)" class="space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Mã tiệm / Workspace ID</label>
+          <input id="workspaceInput" type="text" required placeholder="VD: spa-minh-anh" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Passcode</label>
+          <input id="passcodeInput" type="password" inputmode="numeric" maxlength="12" placeholder="Mặc định: 1234" required class="w-full text-center tracking-widest rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-rose-500" />
+        </div>
+        <p id="passcodeError" class="hidden text-xs text-red-600 font-medium text-center"></p>
         <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-xl text-sm transition">
-          Mở ứng dụng
+          Đăng nhập & Đồng bộ
         </button>
       </form>
-      <p class="text-[11px] text-slate-400">Passcode mặc định ban đầu: <b>1234</b> (có thể đổi sau khi đăng nhập)</p>
+      <p id="cloudStatusHint" class="text-[11px] text-slate-400 text-center">Lần đầu vào mã tiệm mới: passcode mặc định là <b>1234</b></p>
     </div>
   </div>
 
@@ -80,29 +121,35 @@
     </div>
   </div>
 
-  <!-- Header cố định kèm thanh tìm kiếm nhanh trên đầu -->
+  <!-- Header cố định kèm nút giao diện máy tính & thanh tìm kiếm nhanh -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 pt-3 pb-2.5 space-y-2.5">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+    <div class="inner-wrap max-w-lg mx-auto flex items-center justify-between gap-2 flex-wrap">
       <div>
-        <h1 class="text-base font-bold text-rose-600">Quản Lý Spa</h1>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold text-rose-600">Quản Lý Spa</h1>
+          <span id="syncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Chưa kết nối cloud</span>
+        </div>
         <p id="todayLabel" class="text-xs text-slate-500 mt-0.5"></p>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="exportBackup()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">
+      <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+        <button type="button" onclick="toggleDesktopMode()" id="desktopModeBtn" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-lg font-semibold">
+          💻 Giao diện PC
+        </button>
+        <button type="button" onclick="exportBackup()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">
           Sao lưu
         </button>
         <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium cursor-pointer">
           Khôi phục
           <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
         </label>
-        <button onclick="lockApp()" title="Khóa màn hình" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
+        <button type="button" onclick="lockApp()" title="Khóa / Đăng xuất" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
           🔒 Khóa
         </button>
       </div>
     </div>
 
     <!-- Thanh tìm kiếm nhanh Khách hàng / Nhân viên / Liệu trình -->
-    <div class="max-w-lg mx-auto relative">
+    <div class="inner-wrap max-w-lg mx-auto relative">
       <div class="relative flex items-center">
         <span class="absolute left-3 text-slate-400 text-sm pointer-events-none">🔍</span>
         <input
@@ -123,8 +170,6 @@
           ✕
         </button>
       </div>
-
-      <!-- Bảng kết quả tìm kiếm thả xuống -->
       <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-xl border border-slate-200 max-h-80 overflow-y-auto z-40 divide-y divide-slate-100"></div>
     </div>
   </header>
@@ -132,7 +177,7 @@
   <main id="appContent" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
     <!-- TAB 1: TỔNG QUAN, DOANH THU & THU TIỀN -->
-    <section id="tab-home" class="space-y-4">
+    <section id="tab-home" class="active-tab space-y-4">
 
       <!-- Bảng Doanh thu Ngày / Tháng / Tùy chỉnh -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
@@ -438,7 +483,7 @@
 
   <!-- Thanh điều hướng 5 tab -->
   <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 safe-bottom z-30">
-    <div class="max-w-lg mx-auto grid grid-cols-5 text-[10px] font-medium">
+    <div class="inner-wrap max-w-lg mx-auto grid grid-cols-5 text-[10px] font-medium">
       <button onclick="switchTab('home')" id="nav-home" class="py-2 flex flex-col items-center gap-0.5 text-rose-600 font-semibold">
         <span class="text-base">📊</span>
         <span>Doanh thu</span>
@@ -462,47 +507,212 @@
     </div>
   </nav>
 
-  <script>
-    const PASSCODE_KEY = 'spa_official_passcode_v1';
-    const SESSION_AUTH_KEY = 'spa_official_unlocked_v1';
-    const STORAGE_KEY = 'spa_manager_official_v1';
+  <!-- Firebase SDK (Compat) để đồng bộ đa thiết bị -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+  <script>
+    // Dán cấu hình Firebase của bạn vào đây để bật đồng bộ điện thoại / iPad / máy tính:
+    const FIREBASE_CONFIG = {
+      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  apiKey: "AIzaSyA-zvk9ay_D0xfu5VvFfIv3A7LJTrAcz5I",
+  authDomain: "quan-ly-spa1.firebaseapp.com",
+  projectId: "quan-ly-spa1",
+  storageBucket: "quan-ly-spa1.firebasestorage.app",
+  messagingSenderId: "902326093030",
+  appId: "1:902326093030:web:2f147ef2cec00ad5cc6727",
+  measurementId: "G-5LTHC4D847"
+};
+    };
+
+    const LAST_WS_KEY = 'spa_last_workspace_v1';
+    const SESSION_WS_KEY = 'spa_active_workspace_v1';
+    const UI_MODE_KEY = 'spa_desktop_ui_v1';
+
+    let db = null;
+    let cloudEnabled = false;
+    let currentWorkspace = '';
+    let unsubscribeSnapshot = null;
     let revenueMode = 'day';
 
-    function getSavedPasscode() {
-      let code = localStorage.getItem(PASSCODE_KEY);
-      if (!code) {
-        code = '1234';
-        localStorage.setItem(PASSCODE_KEY, code);
+    function initFirebaseIfConfigured() {
+      if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
+        cloudEnabled = false;
+        updateSyncBadge('Chế độ máy cục bộ', 'bg-amber-100 text-amber-800');
+        document.getElementById('cloudStatusHint').innerHTML =
+          'Chưa cấu hình <b>FIREBASE_CONFIG</b>: đang chạy trên thiết bị này (hãy dán config Firebase để đồng bộ điện thoại, iPad, PC).';
+        return;
       }
-      return code;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        db = firebase.firestore();
+        cloudEnabled = true;
+        updateSyncBadge('Cloud sẵn sàng', 'bg-emerald-100 text-emerald-700');
+        document.getElementById('cloudStatusHint').innerHTML =
+          'Nhập đúng <b>Mã tiệm</b> & <b>Passcode</b> để đồng bộ dữ liệu trên mọi thiết bị.';
+      } catch (err) {
+        cloudEnabled = false;
+        updateSyncBadge('Lỗi cấu hình Cloud', 'bg-red-100 text-red-700');
+      }
     }
 
-    function initAuthGate() {
-      getSavedPasscode();
-      const unlocked = sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
-      if (unlocked) {
+    function updateSyncBadge(text, cls) {
+      const badge = document.getElementById('syncBadge');
+      badge.textContent = text;
+      badge.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full ${cls}`;
+    }
+
+    function getLocalStorageKey(wsId) {
+      return `spa_ws_data_${wsId}`;
+    }
+
+    function getEmptyOfficialData() {
+      return {
+        passcode: '1234',
+        customers: [],
+        staff: [],
+        services: [
+          { id: 'sv1', name: 'Chăm sóc da mặt', price: 450000 },
+          { id: 'sv2', name: 'Gội đầu dưỡng sinh', price: 250000 }
+        ],
+        packages: [],
+        payments: []
+      };
+    }
+
+    let state = getEmptyOfficialData();
+
+    function normalizeState(raw) {
+      const base = getEmptyOfficialData();
+      const merged = { ...base, ...(raw || {}) };
+      if (!merged.passcode) merged.passcode = '1234';
+      if (!Array.isArray(merged.customers)) merged.customers = [];
+      if (!Array.isArray(merged.staff)) merged.staff = [];
+      if (!Array.isArray(merged.services)) merged.services = [];
+      if (!Array.isArray(merged.packages)) merged.packages = [];
+      if (!Array.isArray(merged.payments)) merged.payments = [];
+      return merged;
+    }
+
+    function saveState() {
+      if (!currentWorkspace) return;
+      localStorage.setItem(getLocalStorageKey(currentWorkspace), JSON.stringify(state));
+
+      if (cloudEnabled && db) {
+        updateSyncBadge('Đang đồng bộ...', 'bg-sky-100 text-sky-700');
+        db.collection('spa_workspaces').doc(currentWorkspace).set({
+          ...state,
+          updatedAt: new Date().toISOString()
+        }, { merge: true }).then(() => {
+          updateSyncBadge(`☁️ ${currentWorkspace}`, 'bg-emerald-100 text-emerald-700');
+        }).catch(() => {
+          updateSyncBadge('Lưu máy (chờ mạng)', 'bg-amber-100 text-amber-800');
+        });
+      }
+    }
+
+    function subscribeWorkspaceRealtime(wsId) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      if (!cloudEnabled || !db || !wsId) return;
+
+      unsubscribeSnapshot = db.collection('spa_workspaces').doc(wsId)
+        .onSnapshot((doc) => {
+          if (doc.exists) {
+            state = normalizeState(doc.data());
+            localStorage.setItem(getLocalStorageKey(wsId), JSON.stringify(state));
+            renderAll();
+            updateSyncBadge(`☁️ ${wsId}`, 'bg-emerald-100 text-emerald-700');
+          }
+        }, () => {
+          updateSyncBadge('Đang dùng bản lưu máy', 'bg-amber-100 text-amber-800');
+        });
+    }
+
+    function initAuthAndUi() {
+      const savedWs = localStorage.getItem(LAST_WS_KEY) || '';
+      if (savedWs) {
+        document.getElementById('workspaceInput').value = savedWs;
+      }
+      const activeWs = sessionStorage.getItem(SESSION_WS_KEY);
+      if (activeWs) {
+        currentWorkspace = activeWs;
+        state = normalizeState(JSON.parse(localStorage.getItem(getLocalStorageKey(activeWs))));
         document.getElementById('authGateScreen').classList.add('hidden');
+        subscribeWorkspaceRealtime(activeWs);
+        renderAll();
       } else {
         document.getElementById('authGateScreen').classList.remove('hidden');
       }
-    }
 
-    function verifyPasscode(e) {
-      e.preventDefault();
-      const input = document.getElementById('passcodeInput').value.trim();
-      if (input === getSavedPasscode()) {
-        sessionStorage.setItem(SESSION_AUTH_KEY, '1');
-        document.getElementById('passcodeError').classList.add('hidden');
-        document.getElementById('passcodeInput').value = '';
-        document.getElementById('authGateScreen').classList.add('hidden');
+      // Tự động bật Giao diện PC trên màn hình rộng (iPad / máy tính >= 768px) nếu chưa từng chọn thủ công
+      const savedPref = localStorage.getItem(UI_MODE_KEY);
+      if (savedPref === '1' || savedPref === '0') {
+        applyDesktopMode(savedPref === '1');
       } else {
-        document.getElementById('passcodeError').classList.remove('hidden');
+        const isWideScreen = window.innerWidth >= 768;
+        applyDesktopMode(isWideScreen);
       }
     }
 
+    async function verifyWorkspaceLogin(e) {
+      e.preventDefault();
+      const wsId = document.getElementById('workspaceInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      const code = document.getElementById('passcodeInput').value.trim();
+      const errEl = document.getElementById('passcodeError');
+      errEl.classList.add('hidden');
+
+      if (!wsId) return;
+
+      let loaded = normalizeState(JSON.parse(localStorage.getItem(getLocalStorageKey(wsId))));
+
+      if (cloudEnabled && db) {
+        try {
+          const doc = await db.collection('spa_workspaces').doc(wsId).get();
+          if (doc.exists) {
+            loaded = normalizeState(doc.data());
+          } else {
+            loaded = getEmptyOfficialData();
+            loaded.passcode = code || '1234';
+            await db.collection('spa_workspaces').doc(wsId).set({
+              ...loaded,
+              createdAt: new Date().toISOString()
+            });
+          }
+        } catch (err) {
+          errEl.textContent = 'Không kết nối được Firebase, đang kiểm tra dữ liệu trên máy.';
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      if (code !== String(loaded.passcode || '1234')) {
+        errEl.textContent = 'Mã tiệm hoặc Passcode không đúng.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentWorkspace = wsId;
+      state = loaded;
+      localStorage.setItem(LAST_WS_KEY, wsId);
+      localStorage.setItem(getLocalStorageKey(wsId), JSON.stringify(state));
+      sessionStorage.setItem(SESSION_WS_KEY, wsId);
+
+      document.getElementById('passcodeInput').value = '';
+      document.getElementById('authGateScreen').classList.add('hidden');
+      subscribeWorkspaceRealtime(wsId);
+      renderAll();
+    }
+
     function lockApp() {
-      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      sessionStorage.removeItem(SESSION_WS_KEY);
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
       document.getElementById('passcodeInput').value = '';
       document.getElementById('passcodeError').classList.add('hidden');
       document.getElementById('authGateScreen').classList.remove('hidden');
@@ -515,9 +725,28 @@
         alert('Passcode cần ít nhất 4 ký tự.');
         return;
       }
-      localStorage.setItem(PASSCODE_KEY, nextCode);
+      state.passcode = nextCode;
       document.getElementById('newPasscodeInput').value = '';
-      alert('Đã cập nhật passcode mới thành công!');
+      saveState();
+      alert('Đã cập nhật passcode mới và đồng bộ!');
+    }
+
+    function applyDesktopMode(isDesktop) {
+      document.body.classList.toggle('desktop-ui', isDesktop);
+      const btn = document.getElementById('desktopModeBtn');
+      if (isDesktop) {
+        btn.textContent = '📱 Giao diện gọn';
+        btn.className = 'text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg font-semibold';
+      } else {
+        btn.textContent = '💻 Giao diện PC';
+        btn.className = 'text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-lg font-semibold';
+      }
+    }
+
+    function toggleDesktopMode() {
+      const next = !document.body.classList.contains('desktop-ui');
+      localStorage.setItem(UI_MODE_KEY, next ? '1' : '0');
+      applyDesktopMode(next);
     }
 
     function getTodayYMD() {
@@ -533,28 +762,6 @@
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       return `${y}-${m}-01`;
-    }
-
-    function getEmptyOfficialData() {
-      return {
-        customers: [],
-        staff: [],
-        services: [
-          { id: 'sv1', name: 'Chăm sóc da mặt', price: 450000 },
-          { id: 'sv2', name: 'Gội đầu dưỡng sinh', price: 250000 }
-        ],
-        packages: [],
-        payments: []
-      };
-    }
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getEmptyOfficialData();
-    if (!state.services) state.services = [];
-    if (!state.packages) state.packages = [];
-    saveState();
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     function formatMoney(num) {
@@ -576,9 +783,12 @@
 
     function switchTab(tab) {
       ['home', 'customers', 'packages', 'services', 'staff'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const sec = document.getElementById(`tab-${t}`);
+        const isActive = t === tab;
+        sec.classList.toggle('hidden', !isActive);
+        sec.classList.toggle('active-tab', isActive);
         const nav = document.getElementById(`nav-${t}`);
-        if (t === tab) {
+        if (isActive) {
           nav.classList.add('text-rose-600', 'font-semibold');
           nav.classList.remove('text-slate-500');
         } else {
@@ -588,7 +798,6 @@
       });
     }
 
-    // --- TÌM KIẾM NHANH TRÊN ĐẦU (KHÁCH, NV, LIỆU TRÌNH) ---
     function handleGlobalSearch() {
       const input = document.getElementById('globalSearchInput');
       const clearBtn = document.getElementById('clearGlobalSearchBtn');
@@ -1365,7 +1574,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup-spa-${getTodayYMD()}.json`;
+      a.download = `backup-spa-${currentWorkspace || 'app'}-${getTodayYMD()}.json`;
       a.click();
     }
 
@@ -1377,9 +1586,7 @@
         try {
           const data = JSON.parse(e.target.result);
           if (data.customers && data.staff && data.payments) {
-            state = data;
-            if (!state.services) state.services = [];
-            if (!state.packages) state.packages = [];
+            state = normalizeState(data);
             saveState();
             renderAll();
             alert('Khôi phục dữ liệu thành công!');
@@ -1407,7 +1614,8 @@
       renderStaff();
     }
 
-    initAuthGate();
+    initFirebaseIfConfigured();
+    initAuthAndUi();
     renderAll();
   </script>
 </body>
