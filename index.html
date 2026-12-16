@@ -18,6 +18,13 @@
     .safe-bottom {
       padding-bottom: env(safe-area-inset-bottom, 12px);
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     /* Chế độ giao diện máy tính / màn hình rộng */
     body.desktop-ui {
       padding-bottom: 40px;
@@ -35,6 +42,7 @@
         align-items: start;
       }
       body.desktop-ui #tab-customers.active-tab,
+      body.desktop-ui #tab-appointments.active-tab,
       body.desktop-ui #tab-debts.active-tab,
       body.desktop-ui #tab-packages.active-tab,
       body.desktop-ui #tab-services.active-tab,
@@ -45,6 +53,7 @@
         align-items: start;
       }
       body.desktop-ui #customerList,
+      body.desktop-ui #appointmentList,
       body.desktop-ui #debtList,
       body.desktop-ui #packageList,
       body.desktop-ui #serviceList,
@@ -86,6 +95,83 @@
     </div>
   </div>
 
+  <!-- Modal đặt lịch tái khám ngay sau khi làm xong cho khách -->
+  <div id="followUpModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full mb-1">Hẹn tái khám / buổi tới</span>
+          <h3 id="followUpTitle" class="text-sm font-bold text-slate-900">Đặt lịch hẹn tiếp theo</h3>
+          <p id="followUpSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeFollowUpModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-lg font-medium shrink-0">
+          Bỏ qua
+        </button>
+      </div>
+
+      <form onsubmit="confirmFollowUpAppointment(event)" class="space-y-3">
+        <input type="hidden" id="fuCustomerId" value="" />
+        <input type="hidden" id="fuPackageId" value="" />
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nội dung hẹn / tái khám *</label>
+          <input id="fuService" type="text" required placeholder="VD: Tái khám da / Đi buổi 2..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-600">Chọn nhanh ngày hẹn</label>
+            <div class="flex gap-1">
+              <button type="button" onclick="setFollowUpOffsetDays(3)" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-md">+3 ngày</button>
+              <button type="button" onclick="setFollowUpOffsetDays(7)" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-md">+7 ngày</button>
+              <button type="button" onclick="setFollowUpOffsetDays(14)" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-md">+14 ngày</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ngày hẹn *</label>
+              <input id="fuDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Giờ hẹn *</label>
+              <input id="fuTime" type="time" value="09:30" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nhân viên phụ trách</label>
+            <select id="fuStaff" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-rose-500">
+              <option value="">-- Chọn NV --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Ghi chú nhắc việc</label>
+            <input id="fuNote" type="text" placeholder="VD: Soi da lại, nặn mụn..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+        </div>
+
+        <label class="flex items-start gap-2.5 bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5 cursor-pointer">
+          <input id="fuSyncCalendar" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
+          <div class="text-xs">
+            <p class="font-bold text-indigo-900">⏰ Tự động cài báo thức & ghi chú vào Lịch điện thoại</p>
+            <p class="text-[11px] text-indigo-700 mt-0.5">Mở sẵn sự kiện vào app Lịch (kèm chuông báo trước 30 phút & 15 phút) và chuyển sang tab Lịch hẹn.</p>
+          </div>
+        </label>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="closeFollowUpModal()" class="col-span-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-xs">
+            Không hẹn
+          </button>
+          <button type="submit" class="col-span-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-xs">
+            ✓ Xác nhận & Cài báo thức Lịch
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal điểm danh buổi liệu trình (không thu tiền) -->
   <div id="sessionModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl space-y-3">
@@ -117,7 +203,7 @@
           <input id="sessionNote" type="text" placeholder="VD: Da bớt đỏ, tiến triển tốt..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
         </div>
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">
-          ✓ Xác nhận khách đã đến (Không thu tiền)
+          ✓ Xác nhận đã đến & Hẹn buổi tái khám
         </button>
       </form>
     </div>
@@ -283,6 +369,21 @@
     </div>
   </div>
 
+  <!-- Banner nhắc lịch hẹn sắp tới khi đang mở web -->
+  <div id="upcomingAlertBanner" class="hidden bg-amber-500 text-white px-4 py-2 text-xs font-semibold shadow-md">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <span id="upcomingAlertText">⏰ Sắp tới giờ hẹn khách!</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="switchTab('appointments'); dismissUpcomingBanner()" class="bg-white text-amber-800 px-2.5 py-1 rounded-lg font-bold text-[11px]">
+          Xem lịch
+        </button>
+        <button type="button" onclick="dismissUpcomingBanner()" class="bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 rounded-lg text-[11px]">
+          Tắt chuông
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Header cố định kèm nút giao diện máy tính & thanh tìm kiếm nhanh -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 pt-3 pb-2.5 space-y-2.5">
     <div class="inner-wrap max-w-lg mx-auto flex items-center justify-between gap-2 flex-wrap">
@@ -310,7 +411,7 @@
       </div>
     </div>
 
-    <!-- Thanh tìm kiếm nhanh Khách hàng / Công nợ / Liệu trình / Nhân viên -->
+    <!-- Thanh tìm kiếm nhanh Khách hàng / Lịch hẹn / Công nợ / Liệu trình / Nhân viên -->
     <div class="inner-wrap max-w-lg mx-auto relative">
       <div class="relative flex items-center">
         <span class="absolute left-3 text-slate-400 text-sm pointer-events-none">🔍</span>
@@ -319,7 +420,7 @@
           type="text"
           oninput="handleGlobalSearch()"
           onfocus="handleGlobalSearch()"
-          placeholder="Tìm nhanh khách, SĐT, công nợ, liệu trình, nhân viên..."
+          placeholder="Tìm nhanh khách, lịch hẹn, SĐT, công nợ, liệu trình..."
           class="w-full rounded-xl border border-slate-200 bg-slate-100/80 focus:bg-white pl-9 pr-8 py-2 text-sm focus:outline-none focus:border-rose-500 transition"
         />
         <button
@@ -394,9 +495,9 @@
         </div>
       </div>
 
-      <!-- Nhắc sinh nhật hôm nay -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100">
-        <div class="flex items-center justify-between mb-3">
+      <!-- Nhắc sinh nhật & Lịch hẹn hôm nay -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100 space-y-3">
+        <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-rose-600 flex items-center gap-1.5">
             <span>🎂</span> Sinh nhật hôm nay
           </h2>
@@ -462,7 +563,7 @@
           </div>
 
           <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm transition">
-            Lưu phiếu thu
+            Lưu phiếu thu & Hẹn tái khám
           </button>
         </form>
       </div>
@@ -487,7 +588,88 @@
       </div>
     </section>
 
-    <!-- TAB 2: KHÁCH HÀNG -->
+    <!-- TAB 2: LỊCH HẸN & TÁI KHÁM -->
+    <section id="tab-appointments" class="hidden space-y-4">
+      <div id="apptFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="apptFormTitle" class="text-sm font-bold text-slate-800">📅 Đặt lịch hẹn / Tái khám</h2>
+          <button type="button" id="apptCancelEditBtn" onclick="cancelEditAppointment()" class="hidden text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+            Hủy sửa
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-3">Tạo lịch mới sẽ tự mở nhắc lịch có chuông báo thức trong ứng dụng Lịch của điện thoại.</p>
+        <form id="apptForm" onsubmit="saveAppointmentForm(event)" class="space-y-2.5">
+          <input type="hidden" id="apptEditId" value="" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Khách hàng *</label>
+              <select id="apptCustomer" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-rose-500">
+                <option value="">-- Chọn khách --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Nhân viên phụ trách</label>
+              <select id="apptStaff" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-rose-500">
+                <option value="">-- Chọn NV --</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-0.5">Dịch vụ / Nội dung tái khám *</label>
+            <input id="apptService" type="text" placeholder="VD: Tái khám trị mụn / Buổi 3 liệu trình" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Ngày hẹn *</label>
+              <input id="apptDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Giờ hẹn *</label>
+              <input id="apptTime" type="time" value="09:30" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-0.5">Ghi chú lịch hẹn</label>
+            <input id="apptNote" type="text" placeholder="VD: Khách dặn gọi nhắc trước 30 phút..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2 cursor-pointer font-medium">
+            <input id="apptAutoCalendar" type="checkbox" checked class="rounded text-indigo-600" />
+            <span>⏰ Cài ghi chú & báo thức vào ứng dụng Lịch máy</span>
+          </label>
+
+          <button id="apptSubmitBtn" type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Lưu lịch hẹn & Cài báo thức
+          </button>
+        </form>
+      </div>
+
+      <!-- Thanh chọn ngày & danh sách khách hẹn -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Lịch khách đến theo ngày</h2>
+            <p id="apptSelectedDateLabel" class="text-[11px] text-rose-600 font-semibold mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="apptFilterDateInput" type="date" onchange="selectAppointmentDate(this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs focus:outline-none focus:border-rose-500" />
+            <button type="button" id="apptShowAllBtn" onclick="selectAppointmentDate('ALL')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg">
+              Tất cả
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh ngày cuộn ngang hiển thị số lượng khách từng ngày -->
+        <div id="apptDateStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div id="appointmentList" class="space-y-2.5 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KHÁCH HÀNG -->
     <section id="tab-customers" class="hidden space-y-4">
       <div id="custFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-3">
@@ -528,7 +710,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: GÓI LIỆU TRÌNH -->
+    <!-- TAB 4: GÓI LIỆU TRÌNH -->
     <section id="tab-packages" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <h2 class="text-sm font-bold text-slate-800 mb-1">Tạo gói liệu trình cho khách</h2>
@@ -628,7 +810,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: CÔNG NỢ / TRẢ TỪNG PHẦN -->
+    <!-- TAB 5: CÔNG NỢ / TRẢ TỪNG PHẦN -->
     <section id="tab-debts" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <h2 class="text-sm font-bold text-slate-800 mb-1">Tạo khoản công nợ lẻ / trả từng phần</h2>
@@ -714,7 +896,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: DỊCH VỤ SPA -->
+    <!-- TAB 6: DỊCH VỤ SPA -->
     <section id="tab-services" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-3">
@@ -741,7 +923,7 @@
       </div>
     </section>
 
-    <!-- TAB 6: NHÂN VIÊN -->
+    <!-- TAB 7: NHÂN VIÊN -->
     <section id="tab-staff" class="hidden space-y-4">
       <div id="staffFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-3">
@@ -780,12 +962,17 @@
 
   </main>
 
-  <!-- Thanh điều hướng 6 tab -->
+  <!-- Thanh điều hướng 7 tab -->
   <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 safe-bottom z-30">
-    <div class="inner-wrap max-w-lg mx-auto grid grid-cols-6 text-[10px] font-medium">
+    <div class="inner-wrap max-w-lg mx-auto grid grid-cols-7 text-[10px] font-medium">
       <button onclick="switchTab('home')" id="nav-home" class="py-2 flex flex-col items-center gap-0.5 text-rose-600 font-semibold">
         <span class="text-base">📊</span>
         <span>Thu chi</span>
+      </button>
+      <button onclick="switchTab('appointments')" id="nav-appointments" class="relative py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-base">📅</span>
+        <span>Lịch hẹn</span>
+        <span id="navApptBadge" class="hidden absolute top-1 right-2 bg-rose-600 text-white text-[9px] font-bold px-1 rounded-full leading-tight">0</span>
       </button>
       <button onclick="switchTab('customers')" id="nav-customers" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
         <span class="text-base">💆‍♀️</span>
@@ -834,6 +1021,8 @@
     let currentWorkspace = '';
     let unsubscribeSnapshot = null;
     let revenueMode = 'day';
+    let selectedApptDate = '';
+    let dismissedAlertIds = new Set();
 
     function initFirebaseIfConfigured() {
       if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
@@ -879,6 +1068,7 @@
         ],
         packages: [],
         installments: [],
+        appointments: [],
         payments: []
       };
     }
@@ -894,6 +1084,7 @@
       if (!Array.isArray(merged.services)) merged.services = [];
       if (!Array.isArray(merged.packages)) merged.packages = [];
       if (!Array.isArray(merged.installments)) merged.installments = [];
+      if (!Array.isArray(merged.appointments)) merged.appointments = [];
       if (!Array.isArray(merged.payments)) merged.payments = [];
       return merged;
     }
@@ -1058,6 +1249,23 @@
       return `${y}-${m}-${d}`;
     }
 
+    function addDaysYMD(baseYMD, daysToAdd) {
+      const parts = (baseYMD || getTodayYMD()).split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      dt.setDate(dt.getDate() + Number(daysToAdd || 0));
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getWeekdayShortVN(ymd) {
+      const parts = ymd.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const names = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      return names[dt.getDay()];
+    }
+
     function getFirstDayOfMonthYMD() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1083,7 +1291,7 @@
     }
 
     function switchTab(tab) {
-      ['home', 'customers', 'packages', 'debts', 'services', 'staff'].forEach(t => {
+      ['home', 'appointments', 'customers', 'packages', 'debts', 'services', 'staff'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const isActive = t === tab;
         sec.classList.toggle('hidden', !isActive);
@@ -1097,6 +1305,462 @@
           nav.classList.add('text-slate-500');
         }
       });
+    }
+
+    /* ================= LỊCH HẸN, TÁI KHÁM & CÀI BÁO THỨC LỊCH (.ICS) ================= */
+    function escapeICS(text) {
+      return String(text || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\n/g, '\\n');
+    }
+
+    function formatICSLocalDateTime(ymd, hhmm) {
+      const datePart = (ymd || getTodayYMD()).replace(/-/g, '');
+      const [hh, mm] = (hhmm || '09:30').split(':');
+      return `${datePart}T${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+    }
+
+    function addMinutesToTime(hhmm, minsToAdd) {
+      const [h, m] = (hhmm || '09:30').split(':').map(Number);
+      const total = h * 60 + m + minsToAdd;
+      const nh = Math.floor(total / 60) % 24;
+      const nm = total % 60;
+      return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`;
+    }
+
+    function triggerDeviceCalendarAlarm(appt) {
+      const dtStart = formatICSLocalDateTime(appt.date, appt.time);
+      const endHHMM = addMinutesToTime(appt.time, 60);
+      const dtEnd = formatICSLocalDateTime(appt.date, endHHMM);
+      const dtStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const summary = `Spa: ${appt.customerName} - ${appt.service}`;
+      const descLines = [
+        `Khách hàng: ${appt.customerName}`,
+        `SĐT: ${appt.customerPhone || ''}`,
+        `Dịch vụ / Tái khám: ${appt.service}`,
+        `Nhân viên phụ trách: ${appt.staffName || 'Chưa phân công'}`,
+        appt.note ? `Ghi chú: ${appt.note}` : ''
+      ].filter(Boolean).join('\\n');
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//QuanLySpa//BookingAlarm//VI',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:${appt.id}@quanlyspa.local`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:${escapeICS(summary)}`,
+        `DESCRIPTION:${descLines}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT30M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Sắp tới giờ hẹn (30 phút nữa): ${escapeICS(summary)}`,
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Báo thức lịch hẹn Spa (15 phút nữa): ${escapeICS(summary)}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lich-hen-${appt.customerName.replace(/\s+/g, '-')}-${appt.date}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openFollowUpModal({ customerId, serviceName, staffName, packageId = '', defaultNote = '' }) {
+      const customer = state.customers.find(c => c.id === customerId);
+      if (!customer) return;
+
+      document.getElementById('fuCustomerId').value = customer.id;
+      document.getElementById('fuPackageId').value = packageId || '';
+      document.getElementById('fuTitle').textContent = `Hẹn tái khám: ${customer.name}`;
+      document.getElementById('fuSubtitle').textContent = `SĐT: ${customer.phone} • Vừa làm: ${serviceName}`;
+      document.getElementById('fuService').value = serviceName;
+      document.getElementById('fuDate').value = addDaysYMD(getTodayYMD(), 7);
+      document.getElementById('fuTime').value = '09:30';
+      document.getElementById('fuNote').value = defaultNote;
+      document.getElementById('fuSyncCalendar').checked = true;
+
+      const sSelect = document.getElementById('fuStaff');
+      sSelect.innerHTML = `<option value="">-- Chọn NV --</option>` +
+        state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      if (staffName) sSelect.value = staffName;
+      else if (state.staff[0]) sSelect.value = state.staff[0].name;
+
+      document.getElementById('followUpModal').classList.remove('hidden');
+    }
+
+    function setFollowUpOffsetDays(days) {
+      document.getElementById('fuDate').value = addDaysYMD(getTodayYMD(), days);
+    }
+
+    function closeFollowUpModal() {
+      document.getElementById('followUpModal').classList.add('hidden');
+    }
+
+    function confirmFollowUpAppointment(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('fuCustomerId').value;
+      const customer = state.customers.find(c => c.id === customerId);
+      if (!customer) return;
+
+      const packageId = document.getElementById('fuPackageId').value || '';
+      const service = document.getElementById('fuService').value.trim();
+      const date = document.getElementById('fuDate').value || addDaysYMD(getTodayYMD(), 7);
+      const time = document.getElementById('fuTime').value || '09:30';
+      const staffName = document.getElementById('fuStaff').value || '';
+      const note = document.getElementById('fuNote').value.trim();
+      const shouldSyncCal = document.getElementById('fuSyncCalendar').checked;
+
+      const newAppt = {
+        id: 'appt_' + Date.now(),
+        customerId: customer.id,
+        customerName: customer.name,
+        customerPhone: customer.phone,
+        packageId,
+        service,
+        date,
+        time,
+        staffName,
+        note,
+        status: 'scheduled',
+        createdAt: new Date().toISOString()
+      };
+
+      state.appointments.unshift(newAppt);
+      closeFollowUpModal();
+
+      selectedApptDate = date;
+      saveState();
+      renderAll();
+      switchTab('appointments');
+
+      if (shouldSyncCal) {
+        triggerDeviceCalendarAlarm(newAppt);
+      }
+    }
+
+    function startEditAppointment(apptId) {
+      const appt = state.appointments.find(a => a.id === apptId);
+      if (!appt) return;
+
+      document.getElementById('apptEditId').value = appt.id;
+      document.getElementById('apptCustomer').value = appt.customerId;
+      document.getElementById('apptService').value = appt.service;
+      document.getElementById('apptDate').value = appt.date;
+      document.getElementById('apptTime').value = appt.time || '09:30';
+      document.getElementById('apptNote').value = appt.note || '';
+
+      const staffObj = state.staff.find(s => s.name === appt.staffName);
+      document.getElementById('apptStaff').value = staffObj ? staffObj.id : '';
+
+      document.getElementById('apptFormTitle').textContent = '✏️ Sửa lịch hẹn khách';
+      document.getElementById('apptSubmitBtn').textContent = 'Lưu thay đổi lịch hẹn';
+      document.getElementById('apptSubmitBtn').classList.replace('bg-rose-600', 'bg-amber-600');
+      document.getElementById('apptCancelEditBtn').classList.remove('hidden');
+      document.getElementById('apptFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditAppointment() {
+      document.getElementById('apptEditId').value = '';
+      document.getElementById('apptForm').reset();
+      document.getElementById('apptDate').value = selectedApptDate && selectedApptDate !== 'ALL' ? selectedApptDate : getTodayYMD();
+      document.getElementById('apptTime').value = '09:30';
+      document.getElementById('apptAutoCalendar').checked = true;
+      document.getElementById('apptFormTitle').textContent = '📅 Đặt lịch hẹn / Tái khám';
+      document.getElementById('apptSubmitBtn').textContent = '+ Lưu lịch hẹn & Cài báo thức';
+      document.getElementById('apptSubmitBtn').classList.replace('bg-amber-600', 'bg-rose-600');
+      document.getElementById('apptCancelEditBtn').classList.add('hidden');
+    }
+
+    function saveAppointmentForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('apptEditId').value;
+      const customerId = document.getElementById('apptCustomer').value;
+      const customer = state.customers.find(c => c.id === customerId);
+      if (!customer) return;
+
+      const staffId = document.getElementById('apptStaff').value;
+      const staffMember = state.staff.find(s => s.id === staffId);
+      const staffName = staffMember ? staffMember.name : '';
+      const service = document.getElementById('apptService').value.trim();
+      const date = document.getElementById('apptDate').value || getTodayYMD();
+      const time = document.getElementById('apptTime').value || '09:30';
+      const note = document.getElementById('apptNote').value.trim();
+      const shouldSyncCal = document.getElementById('apptAutoCalendar').checked;
+
+      let targetAppt = null;
+
+      if (editId) {
+        const idx = state.appointments.findIndex(a => a.id === editId);
+        if (idx !== -1) {
+          state.appointments[idx] = {
+            ...state.appointments[idx],
+            customerId: customer.id,
+            customerName: customer.name,
+            customerPhone: customer.phone,
+            staffName,
+            service,
+            date,
+            time,
+            note
+          };
+          targetAppt = state.appointments[idx];
+        }
+        cancelEditAppointment();
+      } else {
+        targetAppt = {
+          id: 'appt_' + Date.now(),
+          customerId: customer.id,
+          customerName: customer.name,
+          customerPhone: customer.phone,
+          packageId: '',
+          service,
+          date,
+          time,
+          staffName,
+          note,
+          status: 'scheduled',
+          createdAt: new Date().toISOString()
+        };
+        state.appointments.unshift(targetAppt);
+        e.target.reset();
+        document.getElementById('apptTime').value = '09:30';
+        document.getElementById('apptAutoCalendar').checked = true;
+      }
+
+      selectedApptDate = date;
+      saveState();
+      renderAll();
+
+      if (targetAppt && shouldSyncCal) {
+        triggerDeviceCalendarAlarm(targetAppt);
+      }
+    }
+
+    function toggleAppointmentStatus(apptId) {
+      const appt = state.appointments.find(a => a.id === apptId);
+      if (!appt) return;
+      appt.status = appt.status === 'done' ? 'scheduled' : 'done';
+      saveState();
+      renderAppointments();
+    }
+
+    function deleteAppointment(apptId) {
+      if (!confirm('Xóa lịch hẹn này?')) return;
+      if (document.getElementById('apptEditId').value === apptId) cancelEditAppointment();
+      state.appointments = state.appointments.filter(a => a.id !== apptId);
+      saveState();
+      renderAppointments();
+    }
+
+    function selectAppointmentDate(dateVal) {
+      selectedApptDate = dateVal || getTodayYMD();
+      renderAppointments();
+    }
+
+    function renderAppointments() {
+      const today = getTodayYMD();
+      if (!selectedApptDate) selectedApptDate = today;
+
+      const todayCount = state.appointments.filter(a => a.date === today && a.status !== 'done').length;
+      const navBadge = document.getElementById('navApptBadge');
+      if (todayCount > 0) {
+        navBadge.textContent = todayCount;
+        navBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+      }
+
+      // Đếm số lượng khách theo từng ngày
+      const countByDate = {};
+      state.appointments.forEach(a => {
+        countByDate[a.date] = (countByDate[a.date] || 0) + 1;
+      });
+
+      // Xây dựng thanh chọn ngày 14 ngày tới + ngày đang chọn nếu nằm ngoài
+      const stripDates = [];
+      for (let i = 0; i < 14; i++) {
+        stripDates.push(addDaysYMD(today, i));
+      }
+      if (selectedApptDate !== 'ALL' && !stripDates.includes(selectedApptDate)) {
+        stripDates.unshift(selectedApptDate);
+      }
+
+      const stripEl = document.getElementById('apptDateStrip');
+      stripEl.innerHTML = stripDates.map(d => {
+        const cnt = countByDate[d] || 0;
+        const isSelected = selectedApptDate === d;
+        const isToday = d === today;
+        const dayMonth = d.slice(8, 10) + '/' + d.slice(5, 7);
+        const wName = isToday ? 'Hôm nay' : getWeekdayShortVN(d);
+
+        return `
+          <button type="button" onclick="selectAppointmentDate('${d}')" class="shrink-0 min-w-[74px] rounded-xl border px-2.5 py-2 text-center transition ${
+            isSelected
+              ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
+              : cnt > 0
+                ? 'bg-rose-50/70 border-rose-200 text-slate-800 hover:border-rose-400'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+          }">
+            <p class="text-[10px] font-semibold ${isSelected ? 'text-rose-100' : 'text-slate-500'}">${wName}</p>
+            <p class="text-xs font-bold mt-0.5">${dayMonth}</p>
+            <span class="inline-block mt-1 text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+              isSelected
+                ? 'bg-white text-rose-600'
+                : cnt > 0
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-slate-200/80 text-slate-500'
+            }">
+              ${cnt} khách
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const filterInput = document.getElementById('apptFilterDateInput');
+      const showAllBtn = document.getElementById('apptShowAllBtn');
+      const labelEl = document.getElementById('apptSelectedDateLabel');
+
+      let filteredList = [];
+      if (selectedApptDate === 'ALL') {
+        filterInput.value = '';
+        showAllBtn.className = 'text-xs bg-rose-600 text-white font-semibold px-2.5 py-1 rounded-lg';
+        filteredList = state.appointments
+          .filter(a => a.date >= today)
+          .slice()
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+        labelEl.textContent = `Tất cả lịch từ hôm nay (${filteredList.length} khách hẹn)`;
+      } else {
+        filterInput.value = selectedApptDate;
+        showAllBtn.className = 'text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg';
+        filteredList = state.appointments
+          .filter(a => a.date === selectedApptDate)
+          .slice()
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        labelEl.textContent = `Ngày ${formatDateVN(selectedApptDate)} (${getWeekdayShortVN(selectedApptDate)}): có ${filteredList.length} khách hẹn`;
+      }
+
+      const listEl = document.getElementById('appointmentList');
+      if (filteredList.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Không có lịch hẹn nào trong ngày này.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filteredList.map(appt => {
+        const isDone = appt.status === 'done';
+        return `
+          <div class="border ${isDone ? 'border-slate-200 bg-slate-50/70 opacity-80' : 'border-rose-200 bg-white'} rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-lg ${isDone ? 'bg-slate-200 text-slate-600' : 'bg-rose-600 text-white'}">
+                    ⏰ ${appt.time || '09:30'} • ${formatDateVN(appt.date)}
+                  </span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                    ${isDone ? 'Đã đến' : 'Chờ đến'}
+                  </span>
+                </div>
+                <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                  <button type="button" onclick="openCustomerDetailModal('${appt.customerId}')" class="text-sm font-bold text-slate-800 hover:text-rose-600 underline decoration-dotted">
+                    ${appt.customerName}
+                  </button>
+                  <span class="text-xs text-slate-500">(${appt.customerPhone})</span>
+                </div>
+                <p class="text-xs font-semibold text-rose-600 mt-0.5">✨ ${appt.service}</p>
+                ${appt.staffName ? `<p class="text-[11px] text-slate-600">👩‍⚕️ NV phụ trách: <b>${appt.staffName}</b></p>` : ''}
+                ${appt.note ? `<p class="text-[11px] text-slate-500 mt-0.5">📝 Ghi chú: ${appt.note}</p>` : ''}
+              </div>
+              <button type="button" onclick="deleteAppointment('${appt.id}')" class="text-[11px] text-slate-400 hover:text-red-500">Xóa</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-100">
+              <button type="button" onclick="toggleAppointmentStatus('${appt.id}')" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg ${
+                isDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              }">
+                ${isDone ? '↩ Hoàn tác' : '✓ Khách đã đến'}
+              </button>
+              <button type="button" onclick='triggerDeviceCalendarAlarm(${JSON.stringify(appt).replace(/'/g, "&#39;")})' class="text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-lg">
+                📅 Cài báo thức Lịch
+              </button>
+              <button type="button" onclick="startEditAppointment('${appt.id}')" class="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-1.5 rounded-lg">
+                ✏️ Sửa
+              </button>
+              <a href="tel:${appt.customerPhone}" class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-lg">Gọi</a>
+              <a href="https://zalo.me/${appt.customerPhone}" target="_blank" class="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2.5 py-1.5 rounded-lg">Zalo</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playChimeSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    function checkUpcomingAppointmentsAlarm() {
+      const now = new Date();
+      const today = getTodayYMD();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      const dueAppt = state.appointments.find(a => {
+        if (a.date !== today || a.status === 'done' || dismissedAlertIds.has(a.id)) return false;
+        const [h, m] = (a.time || '09:30').split(':').map(Number);
+        const apptMins = h * 60 + m;
+        const diff = apptMins - nowMins;
+        return diff >= -5 && diff <= 30;
+      });
+
+      const banner = document.getElementById('upcomingAlertBanner');
+      if (dueAppt) {
+        document.getElementById('upcomingAlertText').textContent =
+          `⏰ Sắp tới lịch hẹn (${dueAppt.time}): Khách ${dueAppt.customerName} (${dueAppt.customerPhone}) — ${dueAppt.service}`;
+        if (banner.classList.contains('hidden')) {
+          banner.classList.remove('hidden');
+          playChimeSound();
+        }
+        banner.dataset.activeApptId = dueAppt.id;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function dismissUpcomingBanner() {
+      const banner = document.getElementById('upcomingAlertBanner');
+      if (banner.dataset.activeApptId) {
+        dismissedAlertIds.add(banner.dataset.activeApptId);
+      }
+      banner.classList.add('hidden');
     }
 
     /* ================= HỒ SƠ CHI TIẾT TỪNG KHÁCH HÀNG ================= */
@@ -1119,11 +1783,26 @@
       const custPayments = state.payments.filter(p => p.customerId === c.id || (!p.customerId && p.customerName === c.name));
       const custPackages = state.packages.filter(pkg => pkg.customerId === c.id || (!pkg.customerId && pkg.customerName === c.name));
       const custDebts = state.installments.filter(d => d.customerId === c.id || (!d.customerId && d.customerName === c.name));
+      const custAppts = state.appointments.filter(a => a.customerId === c.id);
 
       const totalPaid = custPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
       const totalDebtOriginal = custDebts.reduce((sum, d) => sum + Number(d.totalAmount || 0), 0);
       const totalDebtPaid = custDebts.reduce((sum, d) => sum + getDebtPaidTotal(d), 0);
       const totalRemainingDebt = custDebts.reduce((sum, d) => sum + Math.max(0, Number(d.totalAmount || 0) - getDebtPaidTotal(d)), 0);
+
+      const custApptsHtml = custAppts.length === 0
+        ? `<p class="text-slate-400 italic py-1">Chưa có lịch tái khám nào.</p>`
+        : custAppts.map(a => `
+            <div class="flex items-center justify-between border border-rose-100 rounded-xl px-3 py-2 bg-rose-50/40">
+              <div>
+                <p class="font-bold text-slate-800">📅 ${formatDateVN(a.date)} lúc ${a.time} — ${a.service}</p>
+                <p class="text-[11px] text-slate-500">${a.staffName ? `NV: ${a.staffName} • ` : ''}${a.status === 'done' ? 'Đã đến' : 'Đang hẹn'}</p>
+              </div>
+              <button type="button" onclick="closeCustomerDetailModal(); selectAppointmentDate('${a.date}'); switchTab('appointments')" class="text-[11px] bg-rose-600 text-white font-semibold px-2.5 py-1 rounded-lg shrink-0">
+                Xem lịch
+              </button>
+            </div>
+          `).join('');
 
       const custDebtTableHtml = custDebts.length === 0
         ? `<p class="text-slate-400 italic py-2">Khách không có khoản công nợ trả góp nào.</p>`
@@ -1169,20 +1848,6 @@
               </tfoot>
             </table>
           </div>
-          ${custDebts.map(d => {
-            if (!d.history || d.history.length === 0) return '';
-            return `
-              <div class="border border-slate-100 rounded-xl p-2.5 bg-slate-50/60 space-y-1">
-                <p class="text-[11px] font-bold text-slate-700">Lịch sử trả từng phần — ${d.title}:</p>
-                ${d.history.map(h => `
-                  <div class="text-[11px] flex items-center justify-between text-slate-600">
-                    <span>${formatDateVN(h.date)} • ${h.method === 'transfer' ? '🏦 CK' : '💵 TM'}${h.note ? ` • ${h.note}` : ''}</span>
-                    <span class="font-bold text-emerald-700">+${formatMoney(h.amount)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            `;
-          }).join('')}
         `;
 
       const packagesHtml = custPackages.length === 0
@@ -1246,6 +1911,16 @@
             <p class="text-[11px] text-rose-700 font-medium">Gói liệu trình</p>
             <p class="text-sm font-bold text-rose-700 mt-0.5">${custPackages.length} gói</p>
           </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wide">📅 Lịch hẹn tái khám</h4>
+            <button type="button" onclick="closeCustomerDetailModal(); openFollowUpModal({ customerId: '${c.id}', serviceName: 'Tái khám / Chăm sóc da', staffName: '' })" class="text-[11px] bg-rose-600 text-white font-semibold px-2.5 py-1 rounded-lg">
+              + Đặt lịch tái khám
+            </button>
+          </div>
+          ${custApptsHtml}
         </div>
 
         <div class="space-y-2">
@@ -1636,6 +2311,11 @@
       const matchedCustomers = state.customers.filter(c =>
         c.name.toLowerCase().includes(q) || (c.phone && c.phone.includes(q))
       );
+      const matchedAppts = state.appointments.filter(a =>
+        a.customerName.toLowerCase().includes(q) ||
+        a.service.toLowerCase().includes(q) ||
+        (a.customerPhone && a.customerPhone.includes(q))
+      );
       const matchedDebts = state.installments.filter(d => {
         const remain = Math.max(0, Number(d.totalAmount || 0) - getDebtPaidTotal(d));
         return remain > 0 && (
@@ -1653,13 +2333,28 @@
         s.name.toLowerCase().includes(q) || (s.phone && s.phone.includes(q))
       );
 
-      if (matchedCustomers.length === 0 && matchedDebts.length === 0 && matchedPackages.length === 0 && matchedStaff.length === 0) {
-        box.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Không tìm thấy khách, công nợ, liệu trình hay nhân viên nào khớp "${raw}".</div>`;
+      if (matchedCustomers.length === 0 && matchedAppts.length === 0 && matchedDebts.length === 0 && matchedPackages.length === 0 && matchedStaff.length === 0) {
+        box.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Không tìm thấy khách, lịch hẹn, công nợ, liệu trình hay nhân viên nào khớp "${raw}".</div>`;
         box.classList.remove('hidden');
         return;
       }
 
       let html = '';
+
+      if (matchedAppts.length > 0) {
+        html += `<div class="p-2 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wide">📅 Lịch hẹn (${matchedAppts.length})</div>`;
+        html += matchedAppts.slice(0, 5).map(a => `
+          <div class="p-2.5 flex items-center justify-between gap-2 hover:bg-rose-50/50">
+            <button type="button" onclick="clearGlobalSearch(); selectAppointmentDate('${a.date}'); switchTab('appointments')" class="text-left flex-1">
+              <p class="text-xs font-bold text-rose-600">${formatDateVN(a.date)} (${a.time}) • ${a.customerName}</p>
+              <p class="text-[11px] text-slate-600">${a.service}</p>
+            </button>
+            <button type="button" onclick='clearGlobalSearch(); triggerDeviceCalendarAlarm(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="text-[11px] bg-indigo-50 text-indigo-700 font-semibold px-2 py-1 rounded-lg shrink-0">
+              Báo thức
+            </button>
+          </div>
+        `).join('');
+      }
 
       if (matchedCustomers.length > 0) {
         html += `<div class="p-2 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wide">💆‍♀️ Khách hàng (${matchedCustomers.length})</div>`;
@@ -1994,9 +2689,10 @@
       const staffName = document.getElementById('sessionStaff').value || 'Nhân viên';
       const note = document.getElementById('sessionNote').value.trim();
 
+      const completedNumber = pkg.sessions.length + 1;
       pkg.sessions.push({
         id: 'ses_' + Date.now(),
-        sessionNumber: pkg.sessions.length + 1,
+        sessionNumber: completedNumber,
         date,
         staffName,
         note
@@ -2005,6 +2701,19 @@
       closeSessionModal();
       saveState();
       renderPackages();
+
+      const nextSession = completedNumber + 1;
+      const followUpService = nextSession <= pkg.totalSessions
+        ? `${pkg.name} (Buổi ${nextSession}/${pkg.totalSessions})`
+        : `Tái khám sau gói: ${pkg.name}`;
+
+      openFollowUpModal({
+        customerId: pkg.customerId,
+        serviceName: followUpService,
+        staffName,
+        packageId: pkg.id,
+        defaultNote: note
+      });
     }
 
     function openEditSessionModal(pkgId, sessionId) {
@@ -2280,6 +2989,12 @@
                 d.customerPhone = phone;
               }
             });
+            state.appointments.forEach(a => {
+              if (a.customerId === editId) {
+                a.customerName = name;
+                a.customerPhone = phone;
+              }
+            });
           }
           cancelEditPerson('customer');
         } else {
@@ -2415,6 +3130,12 @@
       document.getElementById('payDate').value = getTodayYMD();
       saveState();
       renderAll();
+
+      openFollowUpModal({
+        customerId: customer.id,
+        serviceName: `Tái khám: ${service}`,
+        staffName: staffMember.name
+      });
     }
 
     function togglePaymentMethod(id) {
@@ -2461,7 +3182,7 @@
       const custOptions = `<option value="">-- Chọn khách --</option>` +
         state.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
 
-      ['payCustomer', 'pkgCustomer', 'debtCustomer'].forEach(id => {
+      ['payCustomer', 'pkgCustomer', 'debtCustomer', 'apptCustomer'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
@@ -2472,7 +3193,7 @@
       const staffOptions = `<option value="">-- Chọn NV --</option>` +
         state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
 
-      ['payStaff', 'pkgStaff', 'debtStaff'].forEach(id => {
+      ['payStaff', 'pkgStaff', 'debtStaff', 'apptStaff'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
@@ -2647,19 +3368,25 @@
       if (!document.getElementById('debtDate').value) {
         document.getElementById('debtDate').value = getTodayYMD();
       }
+      if (!document.getElementById('apptDate').value) {
+        document.getElementById('apptDate').value = getTodayYMD();
+      }
       renderBirthdays();
       renderFormDropdowns();
       renderRevenueBoard();
+      renderAppointments();
       renderPackages();
       renderDebts();
       renderCustomers();
       renderServices();
       renderStaff();
+      checkUpcomingAppointmentsAlarm();
     }
 
     initFirebaseIfConfigured();
     initAuthAndUi();
     renderAll();
+    setInterval(checkUpcomingAppointmentsAlarm, 30000);
   </script>
 </body>
 </html>
