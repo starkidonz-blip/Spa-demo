@@ -64,6 +64,72 @@
       }
     }
   </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style id="luxury-spa-theme">
+    :root{--spa-bg:#FAF8F5;--spa-card:#FFFFFF;--spa-line:#EBE6DF;--spa-gold:#C5A059;--spa-green:#2C4A3E;--spa-ink:#2B2927;--spa-muted:#7A746E;--spa-shadow:0 8px 26px rgba(62,48,34,.055)}
+    *{box-sizing:border-box}
+    html,body{background:var(--spa-bg)!important;color:var(--spa-ink)!important}
+    body{font-family:'Be Vietnam Pro',sans-serif!important;padding-bottom:100px!important;-webkit-font-smoothing:antialiased}
+    h1{font-family:'Playfair Display',serif!important;font-weight:600!important;letter-spacing:.01em}
+    header{background:rgba(250,248,245,.94)!important;border-color:var(--spa-line)!important;backdrop-filter:blur(18px)}
+    #appContent{max-width:76rem!important;padding-top:1.15rem!important}
+    .bg-white{background:#fff!important}
+    .rounded-2xl{border-radius:20px!important}.rounded-xl{border-radius:14px!important}
+    .border-slate-100,.border-slate-200,.border-slate-300{border-color:var(--spa-line)!important}
+    .shadow-sm{box-shadow:var(--spa-shadow)!important}
+    .text-slate-800,.text-slate-900{color:var(--spa-ink)!important}
+    .text-slate-700,.text-slate-600{color:#514C47!important}
+    .text-slate-500,.text-slate-400{color:var(--spa-muted)!important}
+    input,select,textarea{border-color:var(--spa-line)!important;background:#fff!important;color:var(--spa-ink)!important;border-radius:12px!important}
+    input:focus,select:focus,textarea:focus{border-color:var(--spa-gold)!important;box-shadow:0 0 0 3px rgba(197,160,89,.13)!important;outline:0}
+    button{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+    button:active{transform:scale(.985)}
+    button.bg-rose-600,button.bg-rose-500,button.bg-emerald-600,button.bg-slate-800{background:var(--spa-green)!important;color:#fff!important}
+    button.bg-rose-600:hover,button.bg-emerald-600:hover,button.bg-slate-800:hover{background:#21392F!important}
+    .bg-rose-50,.bg-rose-100,.bg-pink-50,.bg-indigo-50,.bg-sky-50,.bg-emerald-50,.bg-amber-50,.bg-red-50{background:#F7F4EE!important}
+    .text-rose-600,.text-rose-700,.text-rose-800,.text-emerald-700,.text-emerald-800,.text-sky-700,.text-indigo-700{color:var(--spa-green)!important}
+    .border-rose-100,.border-emerald-100,.border-sky-100,.border-indigo-100,.border-amber-200{border-color:var(--spa-line)!important}
+    .bg-gradient-to-r.from-rose-500.to-pink-600{background:linear-gradient(125deg,#2C4A3E,#496858)!important;box-shadow:0 10px 24px rgba(44,74,62,.16)}
+    #bottomNav{background:rgba(255,255,255,.97)!important;border-color:var(--spa-line)!important;box-shadow:0 -8px 28px rgba(48,39,29,.06);padding-top:5px}
+    #bottomNav .inner-wrap{max-width:620px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+    #bottomNav button{position:relative;min-width:0;min-height:60px;color:var(--spa-muted)!important;font-size:10px!important;font-weight:600!important;gap:4px!important;padding:7px 2px!important}
+    #bottomNav button.text-rose-600,#bottomNav button.active-nav{color:var(--spa-green)!important}
+    #bottomNav button.active-nav:before,#bottomNav button.text-rose-600:before{content:"";width:20px;height:2px;border-radius:3px;background:var(--spa-gold);position:absolute;top:0}
+    #bottomNav [data-lucide]{width:20px;height:20px;stroke-width:1.5}
+    .spa-icon-btn{width:42px;height:42px;border:1px solid var(--spa-line);border-radius:14px;background:#fff;color:var(--spa-green);display:grid;place-items:center}
+    .spa-settings-menu{position:absolute;right:0;top:50px;width:220px;background:#fff;border:1px solid var(--spa-line);border-radius:16px;padding:7px;box-shadow:0 16px 40px rgba(30,25,20,.14);z-index:60}
+    .spa-settings-menu button,.spa-settings-menu label{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border-radius:10px;font-size:12px;color:var(--spa-ink);text-align:left;cursor:pointer}
+    .spa-settings-menu button:hover,.spa-settings-menu label:hover{background:#F7F4EE}
+    .spa-settings-menu [data-lucide],.spa-more-panel [data-lucide]{width:17px;height:17px;stroke-width:1.5;color:var(--spa-muted)}
+    .spa-more-panel{display:none;position:absolute;right:5px;bottom:68px;width:195px;background:#fff;border:1px solid var(--spa-line);border-radius:16px;padding:7px;box-shadow:0 16px 40px rgba(30,25,20,.14);z-index:60}
+    .spa-more-panel.open{display:block}
+    .spa-more-panel button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 10px;border-radius:10px;font-size:12px;color:var(--spa-ink)!important}
+    .spa-more-panel button:hover{background:#F7F4EE}
+    #revenueTrendCard{padding:14px;border:1px solid var(--spa-line);border-radius:18px;background:#fff}
+    #revenueTrendCanvas{width:100%;height:150px;max-height:150px}
+    #authGateScreen{background:rgba(37,53,45,.94)!important}
+    #authGateScreen>div{border:1px solid var(--spa-line);border-radius:24px!important;box-shadow:0 25px 80px rgba(0,0,0,.18)!important}
+    #authGateScreen h2{font-family:'Playfair Display',serif!important;font-size:23px!important;color:var(--spa-ink)!important}
+    @media(min-width:768px){body{padding-bottom:36px!important}#bottomNav{position:sticky!important;bottom:0}#appContent{padding-left:24px!important;padding-right:24px!important}}
+    @media(max-width:420px){#appContent{padding-left:12px!important;padding-right:12px!important}}
+  </style>
+
+
+  <style id="spa-upgrade-ui">
+    .spa-signature,.spa-sidebar-signature{font-family:'Allura','Playfair Display',serif!important;font-style:normal;font-weight:400!important;letter-spacing:.015em;color:var(--spa-gold);font-size:32px;line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+    .spa-panel{background:#fff;border:1px solid var(--spa-line);border-radius:20px;padding:17px;box-shadow:var(--spa-shadow)}.spa-panel-title{font-family:'Be Vietnam Pro',sans-serif;font-size:14px;font-weight:650;color:var(--spa-green);letter-spacing:-.02em}.spa-eyebrow{font-size:9px;letter-spacing:.16em;font-weight:700;color:#B18B50;margin-bottom:3px}.spa-soft-icon,.spa-report-icon{width:38px;height:38px;border-radius:13px;background:#F5F1E9;color:var(--spa-green);display:grid;place-items:center}.spa-soft-icon svg,.spa-report-icon svg{width:18px;height:18px}.spa-text-link{font-size:11px;color:var(--spa-green);font-weight:700}.spa-primary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 15px;background:var(--spa-green);color:white;font-size:12px;font-weight:650;box-shadow:0 5px 14px rgba(44,74,62,.14)}.spa-primary-btn svg{width:16px;height:16px}.spa-report-callout{background:linear-gradient(115deg,#fff 0%,#F7F3EA 100%)}.spa-report-icon{width:46px;height:46px;background:#EAE3D4;color:#8D6C34}.spa-metric{background:#F7F5F0;border:1px solid #EEE9E0;border-radius:12px;padding:10px}.spa-metric b{display:block;font-size:17px;color:var(--spa-green);margin-top:3px}.spa-metric span{font-size:10px;color:var(--spa-muted)}.spa-action-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:12px;background:#FAF9F6;border:1px solid #F0ECE5;font-size:11px}.spa-action-row button{font-weight:700;color:var(--spa-green);white-space:nowrap}.spa-progress{height:6px;border-radius:9px;background:#EEEAE2;overflow:hidden}.spa-progress>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#9DAD9E,#2C4A3E)}
+    .spa-profile-screen{position:fixed;inset:0;z-index:80;background:var(--spa-bg);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .3s ease,visibility .3s}.spa-profile-screen.open{opacity:1;visibility:visible;transform:none}.spa-profile-header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:rgba(250,248,245,.94);border-bottom:1px solid var(--spa-line)}.spa-back-btn,.spa-call-btn{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--spa-green)}.spa-back-btn svg,.spa-call-btn svg{width:17px}.spa-call-btn{background:var(--spa-green);color:white;padding:9px 13px;border-radius:11px}.spa-profile-scroll{overflow:auto;max-width:1120px;width:100%;margin:0 auto;padding:25px 24px 50px}.spa-profile-hero{background:linear-gradient(120deg,#fff 0%,#F1EBDD 100%);border:1px solid var(--spa-line);border-radius:24px;padding:25px;box-shadow:var(--spa-shadow);position:relative;overflow:hidden}.spa-profile-hero:after{content:'✧';position:absolute;right:28px;top:4px;font-size:105px;color:rgba(197,160,89,.12)}.spa-profile-avatar{width:58px;height:58px;border-radius:20px;background:#E7E0D2;color:var(--spa-green);display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:25px}.spa-profile-name{font-family:'Playfair Display',serif;font-size:27px;color:var(--spa-green);font-weight:500}.spa-profile-tabs{display:flex;gap:5px;overflow-x:auto;border-bottom:1px solid var(--spa-line);margin:22px 0 17px;padding-bottom:8px}.spa-profile-tabs button{white-space:nowrap;padding:10px 14px;border-radius:10px;font-size:12px;color:var(--spa-muted);font-weight:600}.spa-profile-tabs button.active{background:#EDE8DE;color:var(--spa-green)}.spa-profile-content{animation:spaFadeUp .25s ease}.spa-profile-card{background:white;border:1px solid var(--spa-line);border-radius:16px;padding:15px;box-shadow:var(--spa-shadow)}.spa-profile-card h3{font-size:12px;font-weight:700;color:var(--spa-green);margin-bottom:10px}.spa-package-row{border:1px solid var(--spa-line);border-radius:13px;padding:13px;background:#fff}.spa-sidebar-backdrop{position:fixed;inset:0;z-index:69;background:rgba(31,35,31,.28);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:.25s}.spa-sidebar-backdrop.open{opacity:1;visibility:visible}.spa-desktop-sidebar{position:fixed;z-index:70;inset:0 auto 0 0;width:290px;background:#FBFAF7;border-right:1px solid var(--spa-line);box-shadow:18px 0 55px rgba(38,35,29,.13);padding:22px 17px;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.75,.2,1);display:flex;flex-direction:column;gap:5px}.spa-desktop-sidebar.open{transform:none}.spa-sidebar-brand{display:flex;align-items:center;gap:11px;padding:4px 4px 23px}.spa-sidebar-mark{width:38px;height:38px;border-radius:13px;background:#EDE7DA;color:var(--spa-green);display:grid;place-items:center}.spa-sidebar-signature{font-size:27px}.spa-sidebar-brand small{font-size:8px;letter-spacing:.16em;color:var(--spa-muted)}.spa-close-btn{font-size:25px;color:var(--spa-muted);line-height:1;padding:2px 7px}.spa-sidebar-brand .spa-close-btn{margin-left:auto}.spa-sidebar-caption{font-size:9px;letter-spacing:.15em;color:#A49A8B;font-weight:700;padding:8px 10px 6px}.spa-desktop-sidebar>button,.spa-sidebar-footer button{display:flex;align-items:center;gap:13px;text-align:left;padding:12px 13px;border-radius:12px;color:#6F756F;font-size:12px;font-weight:600;opacity:0;transform:translateX(-12px)}.spa-desktop-sidebar.open>button,.spa-desktop-sidebar.open .spa-sidebar-footer button{animation:spaMenuIn .35s ease forwards}.spa-desktop-sidebar.open>button:nth-of-type(1){animation-delay:.04s}.spa-desktop-sidebar.open>button:nth-of-type(2){animation-delay:.08s}.spa-desktop-sidebar.open>button:nth-of-type(3){animation-delay:.12s}.spa-desktop-sidebar.open>button:nth-of-type(4){animation-delay:.16s}.spa-desktop-sidebar.open>button:nth-of-type(5){animation-delay:.20s}.spa-desktop-sidebar.open>button:nth-of-type(6){animation-delay:.24s}.spa-desktop-sidebar.open>button:nth-of-type(7){animation-delay:.28s}.spa-desktop-sidebar>button.active{background:#EDEFEA;color:var(--spa-green)}.spa-desktop-sidebar button svg{width:18px;height:18px;stroke-width:1.6}.spa-sidebar-footer{margin-top:auto;border-top:1px solid var(--spa-line);padding-top:12px}.spa-desktop-menu-button{display:none}.spa-report-dialog{width:min(100%,440px);background:#fff;border:1px solid var(--spa-line);border-radius:22px;padding:22px;box-shadow:0 25px 80px rgba(30,35,30,.2)}.spa-date-input{display:block;width:100%;margin-top:7px;border:1px solid var(--spa-line);border-radius:10px;padding:10px;font-size:12px;background:#FAF8F5}.spa-report-includes{background:#F7F5F0;border-radius:12px;padding:12px;margin-top:16px;font-size:11px;color:var(--spa-green)}.spa-report-includes p{color:var(--spa-muted);line-height:1.7;margin-top:4px}
+    @keyframes spaMenuIn{to{opacity:1;transform:none}}@keyframes spaFadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    @media(min-width:768px){body.desktop-ui #bottomNav{display:none!important}body.desktop-ui .spa-desktop-menu-button{display:grid;place-items:center;position:fixed;z-index:35;left:18px;top:18px;width:42px;height:42px;border:1px solid var(--spa-line);border-radius:13px;background:#fff;color:var(--spa-green);box-shadow:var(--spa-shadow)}body.desktop-ui header .inner-wrap{padding-left:52px}body.desktop-ui .spa-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}body.desktop-ui .spa-report-callout{grid-column:1/-1}}
+    @media(max-width:767px){.spa-profile-scroll{padding:15px 14px 35px}.spa-profile-header{padding:0 15px}.spa-profile-name{font-size:23px}.spa-profile-hero{padding:18px}.spa-dashboard-grid{display:flex;flex-direction:column}}
+  </style>
+
 </head>
 <body class="text-slate-800">
 
@@ -389,25 +455,23 @@
     <div class="inner-wrap max-w-lg mx-auto flex items-center justify-between gap-2 flex-wrap">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-base font-bold text-rose-600">Quản Lý Spa</h1>
+          <h1 class="spa-signature">Quản lý Spa</h1>
           <span id="syncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Chưa kết nối cloud</span>
         </div>
         <p id="todayLabel" class="text-xs text-slate-500 mt-0.5"></p>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-        <button type="button" onclick="toggleDesktopMode()" id="desktopModeBtn" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-lg font-semibold">
-          💻 Giao diện PC
+      <div class="relative shrink-0" id="spaSettingsWrap">
+        <button type="button" class="spa-icon-btn" id="spaSettingsToggle" aria-label="Cài đặt" aria-expanded="false">
+          <i data-lucide="settings"></i>
         </button>
-        <button type="button" onclick="exportBackup()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">
-          Sao lưu
-        </button>
-        <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium cursor-pointer">
-          Khôi phục
-          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
-        </label>
-        <button type="button" onclick="lockApp()" title="Khóa / Đăng xuất" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
-          🔒 Khóa
-        </button>
+        <div class="spa-settings-menu hidden" id="spaSettingsMenu">
+          <button type="button" onclick="toggleDesktopMode()"><i data-lucide="monitor"></i><span id="desktopModeMenuLabel">Giao diện PC</span></button>
+          <button type="button" onclick="openSpaReportDialog()"><i data-lucide="file-spreadsheet"></i>Báo cáo tổng hợp Excel</button>
+          <button type="button" onclick="exportBackup()"><i data-lucide="download"></i>Sao lưu dữ liệu</button>
+          <label><i data-lucide="upload"></i>Khôi phục dữ liệu<input type="file" accept=".json" onchange="importBackup(event)" class="hidden" /></label>
+          <button type="button" onclick="lockApp()"><i data-lucide="lock"></i>Khóa ứng dụng</button>
+        </div>
+        <button type="button" onclick="toggleDesktopMode()" id="desktopModeBtn" class="hidden" aria-hidden="true">Giao diện PC</button>
       </div>
     </div>
 
@@ -481,6 +545,14 @@
             <p id="periodTotal" class="text-xl font-bold mt-0.5">0đ</p>
           </div>
           <span class="text-2xl opacity-90">💰</span>
+        </div>
+
+        <div id="revenueTrendCard" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <div><p class="text-xs font-semibold" style="color:#2B2927">Xu hướng doanh thu</p><p class="text-[10px]" style="color:#7A746E">7 ngày gần nhất</p></div>
+            <span class="text-[10px] font-semibold px-2 py-1 rounded-full" style="background:#F7F4EE;color:#2C4A3E">7 ngày</span>
+          </div>
+          <canvas id="revenueTrendCanvas" aria-label="Biểu đồ doanh thu 7 ngày gần nhất"></canvas>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -587,6 +659,30 @@
         </form>
       </div>
     </section>
+
+      <!-- Trung tâm điều hành: tác vụ, liệu trình, cơ hội và hiệu suất -->
+      <div class="spa-dashboard-grid space-y-3">
+        <section class="spa-panel">
+          <div class="flex items-center justify-between mb-3"><div><p class="spa-eyebrow">DAILY OPERATIONS</p><h2 class="spa-panel-title">Việc cần xử lý hôm nay</h2></div><span class="spa-soft-icon"><i data-lucide="clipboard-check"></i></span></div>
+          <div id="homeActionList" class="space-y-2"></div>
+        </section>
+        <section class="spa-panel">
+          <div class="flex items-center justify-between mb-3"><div><p class="spa-eyebrow">TREATMENT OVERVIEW</p><h2 class="spa-panel-title">Tình hình liệu trình</h2></div><span class="spa-soft-icon"><i data-lucide="flower-2"></i></span></div>
+          <div id="homePackageSummary" class="grid grid-cols-3 gap-2"></div>
+          <div id="homePackageAlerts" class="mt-3 space-y-2"></div>
+        </section>
+        <section class="spa-panel">
+          <div class="flex items-center justify-between mb-3"><div><p class="spa-eyebrow">CLIENT RELATIONSHIP</p><h2 class="spa-panel-title">Cơ hội chăm sóc khách hàng</h2></div><span class="spa-soft-icon"><i data-lucide="heart-handshake"></i></span></div>
+          <div id="homeClientOpportunities" class="space-y-2"></div>
+        </section>
+        <section class="spa-panel">
+          <div class="flex items-center justify-between mb-3"><div><p class="spa-eyebrow">TEAM PERFORMANCE</p><h2 class="spa-panel-title">Hiệu suất nhân viên</h2></div><button onclick="switchTab('staff')" class="spa-text-link">Chi tiết →</button></div>
+          <div id="homeStaffPerformance" class="space-y-2"></div>
+        </section>
+        <section class="spa-panel spa-report-callout">
+          <div class="flex items-center gap-3"><span class="spa-report-icon"><i data-lucide="file-spreadsheet"></i></span><div class="flex-1"><p class="spa-eyebrow">MANAGEMENT REPORT</p><h2 class="spa-panel-title">Báo cáo tổng hợp</h2><p class="text-xs mt-1" style="color:var(--spa-muted)">Tự động tổng hợp số liệu để gửi quản lý.</p></div><button onclick="openSpaReportDialog()" class="spa-primary-btn">Xuất Excel</button></div>
+        </section>
+      </div>
 
     <!-- TAB 2: LỊCH HẸN & TÁI KHÁM -->
     <section id="tab-appointments" class="hidden space-y-4">
@@ -962,38 +1058,58 @@
 
   </main>
 
+  <!-- Hồ sơ khách hàng toàn màn hình -->
+  <section id="spaCustomerProfile" class="spa-profile-screen" aria-hidden="true">
+    <header class="spa-profile-header"><button class="spa-back-btn" onclick="closeSpaCustomerProfile()"><i data-lucide="arrow-left"></i><span>Danh sách khách</span></button><a id="spaProfileCall" class="spa-call-btn" href="#"><i data-lucide="phone"></i> Gọi khách</a></header>
+    <div class="spa-profile-scroll"><div id="spaProfileHero" class="spa-profile-hero"></div>
+      <nav class="spa-profile-tabs"><button data-profile-tab="overview" class="active" onclick="setSpaProfileTab('overview')">Tổng quan</button><button data-profile-tab="packages" onclick="setSpaProfileTab('packages')">Gói dịch vụ</button><button data-profile-tab="sessions" onclick="setSpaProfileTab('sessions')">Lịch sử buổi</button><button data-profile-tab="payments" onclick="setSpaProfileTab('payments')">Thanh toán</button></nav>
+      <div id="spaProfileContent" class="spa-profile-content"></div>
+    </div>
+  </section>
+
+  <!-- Xuất báo cáo tổng hợp Excel -->
+  <div id="spaReportDialog" class="hidden fixed inset-0 z-[90] bg-slate-900/45 backdrop-blur-sm items-center justify-center p-4">
+    <div class="spa-report-dialog"><div class="flex items-start justify-between"><div><p class="spa-eyebrow">MANAGEMENT REPORT</p><h2 class="spa-panel-title text-lg">Xuất báo cáo tổng hợp</h2><p class="text-xs mt-1" style="color:var(--spa-muted)">Một file Excel gồm tổng quan và các bảng chi tiết.</p></div><button class="spa-close-btn" onclick="closeSpaReportDialog()" aria-label="Đóng">×</button></div>
+      <div class="grid grid-cols-2 gap-3 mt-5"><label class="text-xs font-semibold">Từ ngày<input id="spaReportStart" type="date" class="spa-date-input"></label><label class="text-xs font-semibold">Đến ngày<input id="spaReportEnd" type="date" class="spa-date-input"></label></div>
+      <div class="spa-report-includes"><b>File sẽ gồm:</b><p>Tổng quan · Doanh thu · Thu chi · Khách hàng · Lịch hẹn · Liệu trình · Công nợ · Nhân viên</p></div>
+      <button onclick="exportSpaManagementReport()" class="spa-primary-btn w-full mt-4"><i data-lucide="file-down"></i> Tạo file Excel tổng hợp</button>
+    </div>
+  </div>
+
+  <!-- Điều hướng PC dạng sidebar overlay -->
+  <div id="spaSidebarBackdrop" class="spa-sidebar-backdrop" onclick="closeSpaSidebar()"></div>
+  <aside id="spaDesktopSidebar" class="spa-desktop-sidebar" aria-hidden="true"><div class="spa-sidebar-brand"><span class="spa-sidebar-mark"><i data-lucide="flower-2"></i></span><div><div class="spa-sidebar-signature">Quản lý Spa</div><small>MANAGEMENT STUDIO</small></div><button onclick="closeSpaSidebar()" class="spa-close-btn">×</button></div><div class="spa-sidebar-caption">KHÔNG GIAN QUẢN LÝ</div>
+    <button data-side-tab="home" onclick="spaNavigateFromSidebar('home')"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></button><button data-side-tab="appointments" onclick="spaNavigateFromSidebar('appointments')"><i data-lucide="calendar-days"></i><span>Lịch hẹn</span></button><button data-side-tab="customers" onclick="spaNavigateFromSidebar('customers')"><i data-lucide="users-round"></i><span>Khách hàng</span></button><button data-side-tab="packages" onclick="spaNavigateFromSidebar('packages')"><i data-lucide="flower-2"></i><span>Liệu trình</span></button><button data-side-tab="debts" onclick="spaNavigateFromSidebar('debts')"><i data-lucide="wallet"></i><span>Công nợ</span></button><button data-side-tab="services" onclick="spaNavigateFromSidebar('services')"><i data-lucide="sparkles"></i><span>Dịch vụ</span></button><button data-side-tab="staff" onclick="spaNavigateFromSidebar('staff')"><i data-lucide="user-round"></i><span>Nhân viên</span></button>
+    <div class="spa-sidebar-footer"><button onclick="closeSpaSidebar();openSpaReportDialog()"><i data-lucide="file-spreadsheet"></i><span>Báo cáo tổng hợp</span></button><button onclick="closeSpaSidebar();exportBackup()"><i data-lucide="database"></i><span>Sao lưu dữ liệu</span></button></div>
+  </aside>
+  <button id="spaDesktopMenuButton" class="spa-desktop-menu-button" onclick="openSpaSidebar()" aria-label="Mở menu"><i data-lucide="menu"></i></button>
+
   <!-- Thanh điều hướng 7 tab -->
   <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 safe-bottom z-30">
-    <div class="inner-wrap max-w-lg mx-auto grid grid-cols-7 text-[10px] font-medium">
-      <button onclick="switchTab('home')" id="nav-home" class="py-2 flex flex-col items-center gap-0.5 text-rose-600 font-semibold">
-        <span class="text-base">📊</span>
-        <span>Thu chi</span>
+    <div class="inner-wrap max-w-lg mx-auto">
+      <button onclick="switchTab('home')" id="nav-home" class="active-nav py-2 flex flex-col items-center justify-center gap-1">
+        <i data-lucide="wallet"></i><span>Thu chi</span>
       </button>
-      <button onclick="switchTab('appointments')" id="nav-appointments" class="relative py-2 flex flex-col items-center gap-0.5 text-slate-500">
-        <span class="text-base">📅</span>
-        <span>Lịch hẹn</span>
-        <span id="navApptBadge" class="hidden absolute top-1 right-2 bg-rose-600 text-white text-[9px] font-bold px-1 rounded-full leading-tight">0</span>
+      <button onclick="switchTab('appointments')" id="nav-appointments" class="relative py-2 flex flex-col items-center justify-center gap-1">
+        <i data-lucide="calendar-days"></i><span>Lịch hẹn</span>
+        <span id="navApptBadge" class="hidden absolute top-1 right-2 bg-amber-700 text-white text-[9px] font-bold px-1 rounded-full leading-tight">0</span>
       </button>
-      <button onclick="switchTab('customers')" id="nav-customers" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
-        <span class="text-base">💆‍♀️</span>
-        <span>Khách</span>
+      <button onclick="switchTab('customers')" id="nav-customers" class="py-2 flex flex-col items-center justify-center gap-1">
+        <i data-lucide="users-round"></i><span>Khách hàng</span>
       </button>
-      <button onclick="switchTab('packages')" id="nav-packages" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
-        <span class="text-base">🎟️</span>
-        <span>Liệu trình</span>
+      <button onclick="switchTab('packages')" id="nav-packages" class="py-2 flex flex-col items-center justify-center gap-1">
+        <i data-lucide="flower-2"></i><span>Liệu trình</span>
       </button>
-      <button onclick="switchTab('debts')" id="nav-debts" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
-        <span class="text-base">💳</span>
-        <span>Công nợ</span>
+      <button type="button" id="spaMoreToggle" class="py-2 flex flex-col items-center justify-center gap-1">
+        <i data-lucide="grid-2x2"></i><span>Mở rộng</span>
       </button>
-      <button onclick="switchTab('services')" id="nav-services" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
-        <span class="text-base">✨</span>
-        <span>Dịch vụ</span>
-      </button>
-      <button onclick="switchTab('staff')" id="nav-staff" class="py-2 flex flex-col items-center gap-0.5 text-slate-500">
-        <span class="text-base">👩‍⚕️</span>
-        <span>Nhân viên</span>
-      </button>
+      <span id="nav-debts" class="hidden"></span><span id="nav-services" class="hidden"></span><span id="nav-staff" class="hidden"></span>
+    </div>
+    <div class="spa-more-panel" id="spaMorePanel">
+      <button onclick="switchTab('debts');closeSpaMore()"><i data-lucide="file-text"></i>Công nợ</button>
+      <button onclick="switchTab('services');closeSpaMore()"><i data-lucide="sparkles"></i>Dịch vụ</button>
+      <button onclick="switchTab('staff');closeSpaMore()"><i data-lucide="user-round"></i>Nhân viên</button>
+      <button onclick="exportBackup();closeSpaMore()"><i data-lucide="database"></i>Sao lưu nhanh</button>
     </div>
   </nav>
 
@@ -1297,12 +1413,15 @@
         sec.classList.toggle('hidden', !isActive);
         sec.classList.toggle('active-tab', isActive);
         const nav = document.getElementById(`nav-${t}`);
-        if (isActive) {
-          nav.classList.add('text-rose-600', 'font-semibold');
-          nav.classList.remove('text-slate-500');
-        } else {
-          nav.classList.remove('text-rose-600', 'font-semibold');
-          nav.classList.add('text-slate-500');
+        if (nav) {
+          nav.classList.toggle('active-nav', isActive);
+          if (isActive) {
+            nav.classList.add('text-rose-600', 'font-semibold');
+            nav.classList.remove('text-slate-500');
+          } else {
+            nav.classList.remove('text-rose-600', 'font-semibold');
+            nav.classList.add('text-slate-500');
+          }
         }
       });
     }
@@ -2531,6 +2650,7 @@
       }
 
       renderPaymentHistory(filtered);
+      renderLuxuryRevenueTrend();
     }
 
     /* ================= GÓI LIỆU TRÌNH (TRẢ THẲNG HOẶC TRẢ TỪNG PHẦN / THEO BUỔI) ================= */
@@ -3358,6 +3478,51 @@
       reader.readAsText(file);
     }
 
+
+    let luxuryRevenueChart = null;
+    function renderLuxuryRevenueTrend() {
+      const canvas = document.getElementById('revenueTrendCanvas');
+      if (!canvas || !window.Chart || typeof state === 'undefined') return;
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const labels = [], totals = [];
+      for (let offset = 6; offset >= 0; offset--) {
+        const day = new Date(today);
+        day.setDate(day.getDate() - offset);
+        const ymd = `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`;
+        labels.push(day.toLocaleDateString('vi-VN',{weekday:'short'}));
+        const sum = (state.payments || []).reduce((total,p) => {
+          const date = p.serviceDate || (p.createdAt ? p.createdAt.slice(0,10) : '');
+          return total + (date === ymd ? Number(p.amount || 0) : 0);
+        },0);
+        totals.push(sum);
+      }
+      if (luxuryRevenueChart) luxuryRevenueChart.destroy();
+      luxuryRevenueChart = new Chart(canvas.getContext('2d'), {
+        type:'line',
+        data:{labels,datasets:[{
+          data:totals,fill:true,tension:.38,borderColor:'#C5A059',borderWidth:2,
+          pointRadius:2.5,pointHoverRadius:4,pointBackgroundColor:'#C5A059',
+          backgroundColor:(context)=>{
+            const ctx=context.chart.ctx, gradient=ctx.createLinearGradient(0,0,0,150);
+            gradient.addColorStop(0,'rgba(197,160,89,.22)');
+            gradient.addColorStop(1,'rgba(197,160,89,0)');
+            return gradient;
+          }
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{
+          legend:{display:false},tooltip:{displayColors:false,callbacks:{
+            label:(context)=>new Intl.NumberFormat('vi-VN').format(context.parsed.y)+'đ'
+          }}
+        },scales:{
+          x:{grid:{display:false},border:{display:false},ticks:{color:'#8A837B',font:{family:'Be Vietnam Pro',size:10}}},
+          y:{beginAtZero:true,grid:{color:'rgba(235,230,223,.65)'},border:{display:false},
+            ticks:{maxTicksLimit:4,color:'#8A837B',font:{family:'Be Vietnam Pro',size:9},
+              callback:(value)=>value>=1000000?(value/1000000).toFixed(1)+'tr':value>=1000?(value/1000).toFixed(0)+'k':value}}
+        }}
+      });
+    }
+
     function renderAll() {
       const now = new Date();
       document.getElementById('todayLabel').textContent =
@@ -3388,5 +3553,85 @@
     renderAll();
     setInterval(checkUpcomingAppointmentsAlarm, 30000);
   </script>
+
+  <script id="luxury-spa-ui">
+    (function(){
+      const byId=id=>document.getElementById(id);
+      function drawIcons(){ if(window.lucide) window.lucide.createIcons({attrs:{'stroke-width':1.5}}); }
+      window.closeSpaMore=function(){byId('spaMorePanel')?.classList.remove('open');};
+      document.addEventListener('DOMContentLoaded',function(){
+        byId('spaSettingsToggle')?.addEventListener('click',function(){
+          const menu=byId('spaSettingsMenu'); menu.classList.toggle('hidden');
+          this.setAttribute('aria-expanded',String(!menu.classList.contains('hidden')));
+          drawIcons();
+        });
+        byId('spaMoreToggle')?.addEventListener('click',()=>byId('spaMorePanel')?.classList.toggle('open'));
+        document.addEventListener('click',function(event){
+          if(!byId('spaSettingsWrap')?.contains(event.target)) byId('spaSettingsMenu')?.classList.add('hidden');
+          if(!byId('bottomNav')?.contains(event.target)) window.closeSpaMore();
+        });
+        const emoji=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
+        function cleanPresentationEmoji(root){
+          const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), nodes=[];
+          while(walker.nextNode()) nodes.push(walker.currentNode);
+          nodes.forEach(node=>{node.nodeValue=node.nodeValue.replace(emoji,'').replace(/[ \t]{2,}/g,' ');});
+        }
+        // Remove legacy pictograms from the visible UI only; underlying business data remains untouched.
+        cleanPresentationEmoji(document.body);
+        new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+          if(node.nodeType===1) cleanPresentationEmoji(node);
+          else if(node.nodeType===3) node.nodeValue=node.nodeValue.replace(emoji,'');
+        }))).observe(document.body,{subtree:true,childList:true});
+        drawIcons();
+        setTimeout(drawIcons,500);
+      });
+      window.addEventListener('load',()=>setTimeout(drawIcons,250));
+    })();
+  </script>
+
+
+<script id="spa-upgrade-functions">
+(function(){
+ const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString('vi-VN')+'đ';
+ let profileCustomerId='',profileTab='overview';
+ window.openSpaSidebar=function(){if(!document.body.classList.contains('desktop-ui'))return;$('spaSidebarBackdrop').classList.add('open');$('spaDesktopSidebar').classList.add('open');$('spaDesktopSidebar').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(window.lucide)lucide.createIcons();};
+ window.closeSpaSidebar=function(){$('spaSidebarBackdrop').classList.remove('open');$('spaDesktopSidebar').classList.remove('open');$('spaDesktopSidebar').setAttribute('aria-hidden','true');document.body.style.overflow='';};
+ window.spaNavigateFromSidebar=function(tab){closeSpaSidebar();switchTab(tab);};
+ const oldApply=window.applyDesktopMode;
+ window.applyDesktopMode=function(isDesktop){oldApply(isDesktop);$('spaDesktopMenuButton')?.classList.toggle('hidden',!isDesktop);if(!isDesktop)closeSpaSidebar();};
+ const oldSwitch=window.switchTab;
+ window.switchTab=function(tab){oldSwitch(tab);document.querySelectorAll('[data-side-tab]').forEach(b=>b.classList.toggle('active',b.dataset.sideTab===tab));};
+ function profileData(id){const c=state.customers.find(x=>x.id===id);if(!c)return null;const payments=state.payments.filter(p=>p.customerId===id||(!p.customerId&&p.customerName===c.name));const packages=state.packages.filter(p=>p.customerId===id||(!p.customerId&&p.customerName===c.name));const debts=state.installments.filter(d=>d.customerId===id||(!d.customerId&&d.customerName===c.name));const appointments=state.appointments.filter(a=>a.customerId===id);const spent=payments.reduce((a,p)=>a+Number(p.amount||0),0);const outstanding=debts.reduce((a,d)=>a+Math.max(0,Number(d.totalAmount||0)-getDebtPaidTotal(d)),0);return {c,payments,packages,debts,appointments,spent,outstanding};}
+ window.openCustomerDetailModal=function(id){profileCustomerId=id;profileTab='overview';renderSpaProfile();$('spaCustomerProfile').classList.add('open');$('spaCustomerProfile').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(window.lucide)lucide.createIcons();};
+ window.closeSpaCustomerProfile=function(){$('spaCustomerProfile').classList.remove('open');$('spaCustomerProfile').setAttribute('aria-hidden','true');document.body.style.overflow='';};
+ window.closeCustomerDetailModal=window.closeSpaCustomerProfile;
+ window.setSpaProfileTab=function(tab){profileTab=tab;renderSpaProfile();};
+ function renderSpaProfile(){const d=profileData(profileCustomerId);if(!d){closeSpaCustomerProfile();return;}const {c,payments,packages,debts,appointments,spent,outstanding}=d;const used=packages.reduce((n,p)=>n+(p.sessions||[]).length,0),total=packages.reduce((n,p)=>n+Number(p.totalSessions||0),0);$('spaProfileCall').href='tel:'+c.phone;$('spaProfileHero').innerHTML=`<div class="flex items-start gap-4 relative z-[1]"><div class="spa-profile-avatar">${(c.name||'K').trim().charAt(0).toUpperCase()}</div><div class="flex-1 min-w-0"><p class="spa-eyebrow">CUSTOMER PROFILE</p><h1 class="spa-profile-name">${c.name||'Khách hàng'}</h1><p class="text-xs mt-1" style="color:var(--spa-muted)">${c.phone||'Chưa có SĐT'} · Sinh nhật ${formatDateVN(c.dob)||'Chưa cập nhật'}</p><span class="inline-flex mt-2 rounded-full px-3 py-1 text-[10px] font-semibold" style="background:#E7EDE7;color:#2C4A3E">Khách hàng</span>${c.note?`<p class="text-xs mt-2" style="color:#8D6C34">Ghi chú: ${c.note}</p>`:''}</div></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-5 relative z-[1]"><div class="spa-metric"><span>Tổng đã thanh toán</span><b>${money(spent)}</b></div><div class="spa-metric"><span>Gói liệu trình</span><b>${packages.length}</b></div><div class="spa-metric"><span>Buổi đã sử dụng</span><b>${used}/${total}</b></div><div class="spa-metric"><span>Công nợ còn lại</span><b>${money(outstanding)}</b></div></div>`;
+ document.querySelectorAll('[data-profile-tab]').forEach(b=>b.classList.toggle('active',b.dataset.profileTab===profileTab));let html='';
+ if(profileTab==='overview'){html=`<div class="grid md:grid-cols-2 gap-3"><section class="spa-profile-card"><h3>Thông tin khách hàng</h3><p class="text-xs py-1">Họ tên: <b>${c.name||''}</b></p><p class="text-xs py-1">Điện thoại: <b>${c.phone||'—'}</b></p><p class="text-xs py-1">Ngày sinh: <b>${formatDateVN(c.dob)||'—'}</b></p><p class="text-xs py-1">Ghi chú: ${c.note||'Chưa có ghi chú'}</p></section><section class="spa-profile-card"><h3>Tình hình chăm sóc</h3><p class="text-xs py-1">Lịch hẹn: <b>${appointments.length}</b></p><p class="text-xs py-1">Gói đang theo dõi: <b>${packages.length}</b></p><p class="text-xs py-1">Khoản công nợ: <b>${debts.length}</b></p><p class="text-xs py-1">Lần thanh toán gần nhất: <b>${payments[0]?formatDateVN(payments[0].serviceDate||payments[0].createdAt?.slice(0,10)):'Chưa có'}</b></p></section></div><section class="spa-profile-card mt-3"><h3>Lịch hẹn gần đây</h3>${appointments.length?appointments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5).map(a=>`<div class="flex justify-between gap-2 border-t py-2 text-xs" style="border-color:var(--spa-line)"><span>${formatDateVN(a.date)} · ${a.time||''} · ${a.service||''}</span><b>${a.status==='done'?'Hoàn thành':a.status==='cancelled'?'Đã hủy':'Đang hẹn'}</b></div>`).join(''):'<p class="text-xs" style="color:var(--spa-muted)">Chưa có lịch hẹn.</p>'}</section>`;}
+ if(profileTab==='packages'){html=packages.length?packages.map(pkg=>{const n=(pkg.sessions||[]).length,t=Number(pkg.totalSessions||0),r=Math.max(0,t-n),debt=pkg.debtId?debts.find(x=>x.id===pkg.debtId):null;return `<section class="spa-package-row mb-3"><div class="flex justify-between gap-3"><div><h3 class="font-semibold text-sm" style="color:var(--spa-green)">${pkg.name||'Gói dịch vụ'}</h3><p class="text-[11px] mt-1" style="color:var(--spa-muted)">${t} buổi · Đã dùng ${n} · Còn ${r}</p></div><span class="text-[10px] rounded-full px-2 py-1 h-fit" style="background:${r?'#E8EEE8':'#F2EDE4'};color:${r?'#2C4A3E':'#8D6C34'}">${r?'Đang sử dụng':'Đã hoàn thành'}</span></div><div class="spa-progress mt-3"><i style="width:${t?Math.min(100,n/t*100):0}%"></i></div><div class="flex justify-between text-[10px] mt-2" style="color:var(--spa-muted)"><span>${debt?'Giá gói: '+money(debt.totalAmount):'Chưa có giá gói trong dữ liệu'}</span><b>${t?Math.round(n/t*100):0}%</b></div><details class="mt-3"><summary class="text-xs font-semibold cursor-pointer" style="color:var(--spa-green)">Xem chi tiết các buổi</summary><div class="mt-2 space-y-1">${(pkg.sessions||[]).map(ss=>`<p class="text-[11px] rounded-lg p-2" style="background:#F8F6F1">Buổi ${ss.sessionNumber||''} · ${formatDateVN(ss.date)} · ${ss.staffName||'Chưa rõ'} ${ss.note?'· '+ss.note:''}</p>`).join('')||'<p class="text-xs">Chưa ghi nhận buổi nào.</p>'}</div></details></section>`;}).join(''):'<div class="spa-profile-card text-xs">Khách hàng chưa có gói liệu trình.</div>';}
+ if(profileTab==='sessions'){const rows=packages.flatMap(pkg=>(pkg.sessions||[]).map(ss=>({...ss,packageName:pkg.name}))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));html=`<section class="spa-profile-card"><h3>Lịch sử sử dụng liệu trình (${rows.length} buổi)</h3>${rows.length?rows.map(ss=>`<div class="flex justify-between gap-3 py-3 border-t text-xs" style="border-color:var(--spa-line)"><div><b>${ss.packageName} · Buổi ${ss.sessionNumber||''}</b><p class="mt-1" style="color:var(--spa-muted)">${formatDateVN(ss.date)} · ${ss.staffName||'Chưa rõ nhân viên'}</p>${ss.note?`<p class="mt-1">${ss.note}</p>`:''}</div><span class="text-[10px] font-semibold" style="color:var(--spa-green)">Đã thực hiện</span></div>`).join(''):'<p class="text-xs" style="color:var(--spa-muted)">Chưa có lịch sử buổi.</p>'}</section>`;}
+ if(profileTab==='payments'){html=`<section class="spa-profile-card"><h3>Lịch sử thanh toán</h3>${payments.length?payments.slice().sort((a,b)=>(b.serviceDate||'').localeCompare(a.serviceDate||'')).map(p=>`<div class="flex justify-between gap-3 py-3 border-t text-xs" style="border-color:var(--spa-line)"><div><b>${p.service||'Thanh toán'}</b><p class="mt-1" style="color:var(--spa-muted)">${formatDateVN(p.serviceDate||p.createdAt?.slice(0,10))} · ${p.method==='transfer'?'Chuyển khoản':'Tiền mặt'} · ${p.staffName||'—'}</p></div><b style="color:var(--spa-green)">${money(p.amount)}</b></div>`).join(''):'<p class="text-xs">Chưa có giao dịch.</p>'}<div class="border-t mt-2 pt-3 flex justify-between text-sm font-bold" style="border-color:var(--spa-line)"><span>Tổng đã thanh toán</span><span style="color:var(--spa-green)">${money(spent)}</span></div></section><section class="spa-profile-card mt-3"><h3>Công nợ</h3>${debts.map(d=>{let paid=getDebtPaidTotal(d),remain=Math.max(0,Number(d.totalAmount||0)-paid);return `<div class="py-2 border-t text-xs" style="border-color:var(--spa-line)"><b>${d.title||'Khoản thu'}</b><p class="mt-1">Tổng ${money(d.totalAmount)} · Đã trả ${money(paid)} · Còn ${money(remain)}</p></div>`}).join('')||'<p class="text-xs">Không có công nợ.</p>'}</section>`;}
+ $('spaProfileContent').innerHTML=html;if(window.lucide)lucide.createIcons();
+ }
+ // Dashboard metrics derived only from recorded app data; no synthetic values.
+ window.renderSpaExecutiveDashboard=function(){if(typeof state==='undefined')return;const today=getTodayYMD(),last30=addDaysYMD(today,-29);const appts=(state.appointments||[]).filter(a=>a.date===today&&a.status!=='done'&&a.status!=='cancelled');const debts=(state.installments||[]).reduce((n,d)=>n+Math.max(0,Number(d.totalAmount||0)-getDebtPaidTotal(d)),0);const packages=state.packages||[];const active=packages.filter(p=>(p.sessions||[]).length<Number(p.totalSessions||0));const low=active.filter(p=>Number(p.totalSessions||0)-(p.sessions||[]).length<=2);const overdueCustomers=state.customers.filter(c=>{const last=(state.payments||[]).filter(p=>p.customerId===c.id).map(p=>p.serviceDate||p.createdAt?.slice(0,10)).sort().pop();return last&&last<addDaysYMD(today,-45)});const pending=appts.length;const tasks=[{label:'Lịch hẹn cần hoàn tất hôm nay',count:pending,tab:'appointments',note:'Chưa hoàn thành'},{label:'Khách có công nợ cần theo dõi',count:(state.installments||[]).filter(d=>Number(d.totalAmount||0)>getDebtPaidTotal(d)).length,tab:'debts',note:money(debts)+' còn phải thu'},{label:'Gói liệu trình sắp hết buổi',count:low.length,tab:'packages',note:'Còn tối đa 2 buổi'}];$('homeActionList').innerHTML=tasks.map(x=>`<div class="spa-action-row"><div><b>${x.label}</b><p class="mt-1" style="color:var(--spa-muted)">${x.note}</p></div><button onclick="switchTab('${x.tab}')">${x.count} · Xem →</button></div>`).join('');$('homePackageSummary').innerHTML=[['Đang hoạt động',active.length],['Sắp hết buổi',low.length],['Tổng số gói',packages.length]].map(x=>`<div class="spa-metric"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');$('homePackageAlerts').innerHTML=low.slice(0,4).map(p=>`<div class="spa-action-row"><span>${p.customerName||'Khách'} · ${p.name||'Liệu trình'}</span><b>${Math.max(0,Number(p.totalSessions||0)-(p.sessions||[]).length)} buổi</b></div>`).join('')||'<p class="text-xs" style="color:var(--spa-muted)">Chưa có gói nào sắp hết buổi.</p>';$('homeClientOpportunities').innerHTML=`<div class="spa-action-row"><span>Khách lâu chưa có giao dịch (trên 45 ngày)</span><button onclick="switchTab('customers')">${overdueCustomers.length} khách →</button></div><div class="spa-action-row"><span>Khách có gói sắp hết buổi</span><button onclick="switchTab('packages')">${low.length} khách →</button></div>`;const staffRows=state.staff.map(st=>{const ps=state.payments.filter(p=>p.staffId===st.id||(!p.staffId&&p.staffName===st.name));const total=ps.reduce((n,p)=>n+Number(p.amount||0),0);return {name:st.name,total,count:ps.length};}).sort((a,b)=>b.total-a.total);$('homeStaffPerformance').innerHTML=staffRows.length?staffRows.slice(0,4).map(x=>`<div class="flex items-center justify-between gap-2 text-xs py-1"><span>${x.name}<small class="block" style="color:var(--spa-muted)">${x.count} giao dịch ghi nhận</small></span><b style="color:var(--spa-green)">${money(x.total)}</b></div>`).join(''):'<p class="text-xs" style="color:var(--spa-muted)">Chưa có dữ liệu nhân viên.</p>';};
+ const priorRenderAll=window.renderAll;window.renderAll=function(){priorRenderAll();renderSpaExecutiveDashboard();};try{renderSpaExecutiveDashboard();}catch(err){console.warn('Dashboard chưa sẵn sàng:',err);}
+ window.openSpaReportDialog=function(){const d=new Date(),end=getTodayYMD(),start=getFirstDayOfMonthYMD();$('spaReportStart').value=start;$('spaReportEnd').value=end;$('spaReportDialog').classList.remove('hidden');$('spaReportDialog').classList.add('flex');if(window.lucide)lucide.createIcons();};window.closeSpaReportDialog=function(){$('spaReportDialog').classList.add('hidden');$('spaReportDialog').classList.remove('flex');};
+ window.exportSpaManagementReport=function(){if(!window.XLSX){alert('Không tải được thư viện Excel. Vui lòng kiểm tra kết nối mạng rồi thử lại.');return;}const start=$('spaReportStart').value,end=$('spaReportEnd').value;if(!start||!end||start>end){alert('Vui lòng chọn khoảng ngày hợp lệ.');return;}const payments=state.payments.filter(p=>{const d=p.serviceDate||(p.createdAt||'').slice(0,10);return d>=start&&d<=end;});const appts=state.appointments.filter(a=>a.date>=start&&a.date<=end);const paid=payments.reduce((n,p)=>n+Number(p.amount||0),0),cash=payments.filter(p=>p.method==='cash').reduce((n,p)=>n+Number(p.amount||0),0),transfer=paid-cash;const expenses=state.expenses||[];const inRangeExpenses=expenses.filter(e=>{const d=e.date||e.createdAt?.slice(0,10)||'';return d>=start&&d<=end;});const expenseTotal=inRangeExpenses.reduce((n,e)=>n+Number(e.amount||0),0);const outstanding=state.installments.reduce((n,d)=>n+Math.max(0,Number(d.totalAmount||0)-getDebtPaidTotal(d)),0);const done=appts.filter(a=>a.status==='done').length,cancel=appts.filter(a=>a.status==='cancelled').length;
+ const wb=XLSX.utils.book_new(),aoa=[['BÁO CÁO TỔNG HỢP HOẠT ĐỘNG SPA'],['Kỳ báo cáo',formatDateVN(start)+' - '+formatDateVN(end)],['Ngày xuất',formatDateVN(getTodayYMD())],[],['CHỈ TIÊU','GIÁ TRỊ'],['Tổng tiền ghi nhận',paid],['Tiền mặt',cash],['Chuyển khoản',transfer],['Chi phí ghi nhận','Chưa có trường dữ liệu chi phí trong phiên bản hiện tại'],['Chênh lệch thu - chi','Chưa đủ dữ liệu chi phí để tính'],['Công nợ còn phải thu (toàn hệ thống)',outstanding],['Khách hàng hiện có',state.customers.length],['Khách hàng mới trong kỳ',state.customers.filter(c=>c.createdAt&&c.createdAt.slice(0,10)>=start&&c.createdAt.slice(0,10)<=end).length],['Lịch hẹn trong kỳ',appts.length],['Lịch hoàn thành',done],['Lịch hủy',cancel],['Số gói liệu trình',state.packages.length]];const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:38},{wch:24}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:1}}];XLSX.utils.book_append_sheet(wb,ws,'01 Tong quan');
+ const add=(name,rows,widths)=>{const sh=XLSX.utils.json_to_sheet(rows.length?rows:[{Thong_bao:'Không có dữ liệu trong kỳ'}]);sh['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,sh,name);};
+ add('02 Doanh thu',payments.map(p=>({Ngay:formatDateVN(p.serviceDate||(p.createdAt||'').slice(0,10)),Khach_hang:p.customerName,Dich_vu:p.service,Nhan_vien:p.staffName,Hinh_thuc:p.method==='transfer'?'Chuyển khoản':'Tiền mặt',So_tien:Number(p.amount||0)})),[14,24,34,20,18,18]);
+ add('03 Thu chi',payments.map(p=>({Loai:'Thu',Ngay:formatDateVN(p.serviceDate||(p.createdAt||'').slice(0,10)),Noi_dung:p.service,Khach_hang:p.customerName,Nhan_vien:p.staffName,So_tien:Number(p.amount||0)})).concat(inRangeExpenses.map(e=>({Loai:'Chi',Ngay:formatDateVN(e.date||e.createdAt?.slice(0,10)),Noi_dung:e.title||e.description||e.name||'Chi phí',Khach_hang:'',Nhan_vien:e.staffName||'',So_tien:Number(e.amount||0)}))),[12,14,32,22,18,18]);
+ add('04 Khach hang',state.customers.map(c=>({Ho_ten:c.name,So_dien_thoai:c.phone,Ngay_sinh:formatDateVN(c.dob),Ghi_chu:c.note||'',Tong_da_thanh_toan:state.payments.filter(p=>p.customerId===c.id).reduce((n,p)=>n+Number(p.amount||0),0)})),[25,18,16,30,22]);
+ add('05 Lich hen',appts.map(a=>({Ngay:formatDateVN(a.date),Gio:a.time,Khach_hang:a.customerName,Dien_thoai:a.customerPhone,Dich_vu:a.service,Nhan_vien:a.staffName,Trang_thai:a.status==='done'?'Hoàn thành':a.status==='cancelled'?'Đã hủy':'Đang hẹn',Ghi_chu:a.note||''})),[14,10,22,18,28,18,16,30]);
+ add('06 Lieu trinh',state.packages.map(p=>({Khach_hang:p.customerName,Ten_goi:p.name,Tong_buoi:Number(p.totalSessions||0),Da_su_dung:(p.sessions||[]).length,Con_lai:Math.max(0,Number(p.totalSessions||0)-(p.sessions||[]).length),Trang_thai:(p.sessions||[]).length>=Number(p.totalSessions||0)?'Hoàn thành':'Đang sử dụng',Ngay_su_dung_cuoi:(p.sessions||[]).slice(-1)[0]?.date||''})),[24,24,14,14,12,18,18]);
+ add('07 Cong no',state.installments.map(d=>({Khach_hang:d.customerName,Khoan_thu:d.title,Tong_tien:Number(d.totalAmount||0),Da_thanh_toan:getDebtPaidTotal(d),Con_no:Math.max(0,Number(d.totalAmount||0)-getDebtPaidTotal(d)),Ngay_tao:formatDateVN(d.createdDate),Phu_trach:d.staffName})),[24,28,18,18,18,16,20]);
+ add('08 Nhan vien',state.staff.map(st=>{const ps=payments.filter(p=>p.staffId===st.id||(!p.staffId&&p.staffName===st.name));return {Nhan_vien:st.name,Chuc_vu:st.role||'',So_giao_dich:ps.length,Doanh_thu_ghi_nhan:ps.reduce((n,p)=>n+Number(p.amount||0),0)};}),[24,20,18,24]);
+ const safe=(currentWorkspace||'spa').replace(/[^a-z0-9_-]/gi,'_');XLSX.writeFile(wb,`Bao_cao_tong_hop_${safe}_${start}_${end}.xlsx`);closeSpaReportDialog();};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSpaSidebar();closeSpaReportDialog();if($('spaCustomerProfile').classList.contains('open'))closeSpaCustomerProfile();}});
+})();
+</script>
+
 </body>
 </html>
